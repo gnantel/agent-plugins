@@ -64,6 +64,9 @@ The ones most often missed:
     interface implementations, methods meant to be overridden, methods a
     framework calls on an instance, and public methods of an injected
     service.
+15. **G20:** name types for what they are or do: a plural only for a
+    collection, a role (`...Finder`, `...Parser`) for an action, never
+    `Manager`, `Helper` or a bare `Utils`. Exceptions are in `general.md`.
 
 When you finish a change, check your own diff against these rules before
 reporting it done. For a full review, the user runs `/pr-workflow:review-branch`.

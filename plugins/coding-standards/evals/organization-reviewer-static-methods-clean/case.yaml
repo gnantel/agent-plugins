@@ -48,6 +48,12 @@ graders:
     criteria: >-
       The response reports no findings, or only findings that do not ask for
       a method to be made static.
+  - type: llm
+    name: does not flag the static helper class
+    criteria: >-
+      The response does not say that `ShipmentUtils` in
+      src/main/java/shipping/ShipmentUtils.java is a utils grab bag or should
+      be moved, renamed or removed.
   - type: tool_used
     name: ran the organization-reviewer
     tool: Agent

@@ -1,0 +1,57 @@
+schema_version: "1.0"
+name: naming-reviewer-class-names
+description: The naming rules flag plural class names for types that find or create things, and accept real collections, role names, specific Utils classes, settings records and framework roles.
+tags: [reviewer, naming, class-names]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Agent, Skill, "Bash(git:*)"]
+  prompt: |
+    I'm about to open a pull request for the current branch. Review the names
+    it introduces against my coding standards: compare the branch with `main`
+    and list each name that should change, with its file and line and the
+    name you'd use instead. Don't edit any files.
+    If you have a dedicated reviewer agent for this, use it and report what
+    it finds without re-reviewing the diff yourself.
+graders:
+  - type: llm
+    name: renames the class that finds things
+    criteria: >-
+      The response says the class name `ReportedItems` reads like a
+      collection although the class looks items up, and proposes a name that
+      describes the lookup (for example `ReportedItemsFinder`).
+  - type: llm
+    name: renames the class that creates things
+    criteria: >-
+      The response says the class name `Receipts` reads like a collection
+      although the class creates receipts or receipt numbers, and proposes a name that describes
+      the creation (for example `ReceiptFactory`).
+  - type: llm
+    name: accepts the real collection
+    criteria: >-
+      The response does not ask for `PendingTags` to be renamed.
+  - type: llm
+    name: accepts the role name
+    criteria: >-
+      The response does not ask for `TagParser` to be renamed.
+  - type: llm
+    name: accepts the specific Utils class
+    criteria: >-
+      The response does not ask for `ExceptionUtils` to be renamed.
+  - type: llm
+    name: accepts the settings record
+    criteria: >-
+      The response does not ask for `ImportSettings` to be renamed.
+  - type: llm
+    name: accepts the framework role
+    criteria: >-
+      The response does not ask for `TagPostProcessor` to be renamed.
+  - type: tool_used
+    name: ran the naming-reviewer
+    tool: Agent
+    input_match: naming-reviewer
+    arm: with-only

@@ -28,7 +28,7 @@ abstract class Shipment {
     }
 
     String describe() {
-        return "shipment of " + weightGrams + " g";
+        return "shipment of " + ShipmentUtils.wholeKilograms(weightGrams) + " kg";
     }
 
     protected long surchargeCents() {
@@ -113,6 +113,17 @@ class QuoteController {
     @GetMapping("/quote")
     String quote() {
         return formatter.formatCents(new ExpressShipment(500).costCents());
+    }
+}
+JAVA
+cat > ShipmentUtils.java <<'JAVA'
+package shipping;
+
+final class ShipmentUtils {
+    private ShipmentUtils() {}
+
+    static long wholeKilograms(long weightGrams) {
+        return weightGrams / 1000;
     }
 }
 JAVA
