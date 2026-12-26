@@ -134,8 +134,9 @@ lever for getting it to follow the rules.
 3. Start the child session with the finished brief, tell the user and link
    the session. Write no code in the planning session.
 4. While the child works, it owns its PR, including the user's review
-   comments: forward them to it instead of fixing them. After the merge, run
-   `pr-workflow:cleanup` and offer to archive the child session.
+   comments: forward them to it instead of fixing them. After a verified
+   merge, archive the idle child session, then run `pr-workflow:cleanup`,
+   as PR9 says.
 
 Running several child sessions at once:
 

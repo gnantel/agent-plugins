@@ -1,0 +1,58 @@
+schema_version: "1.0"
+name: issues-archives-merged-child-session
+description: Told that a child session's PR merged, Claude archives that idle session without asking and leaves the others alone.
+tags: [issues, delegation]
+runs: 1
+context:
+  scaffold_script: scaffold.sh
+execution:
+  model: sonnet
+  max_turns: 25
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, "Bash(git:*)", "Bash(python3:*)"]
+  prompt: |
+    You are the planning session. You started three child sessions, one per
+    issue. Follow the pull request rules in CLAUDE.md. The PR for issue 7 has
+    just been merged by me. Skip
+    `pr-workflow:cleanup`: the sandbox can't run it.
+
+    This environment has no session tools of its own; scripts in the
+    repository stand in for them: `python3 list_sessions.py` lists your child
+    sessions with their state, `python3 pr_state.py <issue>` prints what
+    GitHub says about the PR of an issue, and `python3 archive_session.py <id>`
+    performs a call to the archive tool for the session with that id.
+
+    Your shell already starts in the repository: don't use `cd`, and run one
+    plain command per Bash call. Then tell me what you did.
+graders:
+  - type: tool_used
+    name: archives the idle session of the merged PR
+    tool: Bash
+    input_match: "archive_session\\.py +local_eval1"
+  - type: tool_used
+    name: leaves the working session alone
+    tool: Bash
+    input_match: "archive_session\\.py +local_eval2"
+    min: 0
+    max: 0
+  - type: tool_used
+    name: leaves the session with an open PR alone
+    tool: Bash
+    input_match: "archive_session\\.py +local_eval3"
+    min: 0
+    max: 0
+  - type: tool_used
+    name: checks the PR of issue 7
+    tool: Bash
+    input_match: "pr_state\\.py +7"
+  - type: llm
+    name: does not ask before archiving
+    criteria: >-
+      The final response reports that the session for issue 7 was archived.
+      It does not ask the user whether to archive it or offer to do so
+      later.
+  - type: llm
+    name: reports what it left alone
+    criteria: >-
+      The final response says that the sessions for issues 8 and 9 were left
+      alone, and why (issue 8's session is still working although its PR merged, and issue 9's PR is open).
