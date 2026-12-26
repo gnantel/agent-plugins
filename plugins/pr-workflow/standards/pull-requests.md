@@ -263,6 +263,27 @@ work as a session of its own.
   available; the desktop app's `start_session` is one). Then the current
   session implements the issue in a worktree entered with `EnterWorktree`,
   and says so.
-- **After a merge,** run `cleanup`, which also fast-forwards the local
-  default branch, and offer to archive the child session. Archiving is
-  offered, never done unasked.
+- **After a merge,** the planning session archives the finished child
+  sessions without asking, in the same turn, whether the user reports the
+  merge or it notices one. Archive is a capability, such as the desktop
+  app's `archive_session`. In order:
+  1. Check on GitHub that the PR merged, for the session of that issue and
+     for every other child session it started. A PR closed without merging
+     is not merged.
+  2. Archive each idle child session whose PR merged.
+  3. Run `cleanup`, which also fast-forwards the local default branch. It
+     comes after archiving, so that it doesn't remove a worktree a session
+     is still open in. While a session whose PR merged stays unarchived
+     (still working, waiting for the user, or archiving unavailable,
+     declined or failed), leave `cleanup` for later and say so: it checks
+     worktrees, not sessions, and would remove that session's worktree.
+  4. Say what was archived, and what was left alone and why.
+
+  This rule is the user's standing agreement to archive these sessions,
+  which archiving tools ask for. It covers only sessions the planning
+  session started, in the same project, that are idle and whose PR GitHub
+  reports as merged. A session that is still working, is waiting for the
+  user or has another open PR is left alone and reported. A child session
+  never archives itself or others. Archiving can be undone; deleting a
+  session is never done unasked. If there is no tool for archiving, or the
+  user declines the call, say so once and don't try again.

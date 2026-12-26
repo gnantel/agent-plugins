@@ -37,4 +37,8 @@ Full rules: `standards/pull-requests.md` in the pr-workflow plugin.
   tell the user and link it. The child owns its PR until it merges, so
   forward review comments to it. A child implements its issue itself and
   starts no child. Exceptions: the user asks to do it in the current
-  session, or no tool can start sessions; then say so.
+  session, or no tool can start sessions; then say so. After a merge, check
+  each child's PR on GitHub and archive the idle sessions you started whose
+  PR merged and that have no other open PR, without asking (the user's
+  standing agreement). Then run `cleanup` unless a merged one stays open,
+  and report what you left alone (PR9).
