@@ -59,10 +59,21 @@ commits are the exception.
 Push the branch (with `git push --force-with-lease=<branch>:<noted tip>` if
 stage 1 rewrote commits that were already pushed and no person has been
 involved; a plain push for a new branch or additive commits) and create the PR with `Closes #<n>` for its issue in the
-description. Its `--base` is a branch name: the base branch argument if one
+description. The description is a commit message (rule PR10): what changed
+and why, behaviour to know about, breaking changes and the lines other
+rules require, with no size, test or review notes. Its `--base` is a branch name: the base branch argument if one
 was given, the branch it stacks on, or otherwise the default branch. Never
 the merge-base commit that `review-branch` diffs against. If the branch already has a
 PR, reuse it. Write the description to a file and pass it with `--body-file`.
+
+Then post the reviewer notes as one comment. They hold the size against the
+estimate, what was tested, the declined review comments so far, where to
+look first and the gaps a later issue closes: short, without repeating the
+description. Write them to a file outside the working tree (the command
+refuses one inside it) and run
+`python3 ${CLAUDE_PLUGIN_ROOT}/skills/copilot-review-loop/scripts/copilot_review.py notes <file> <pr>`.
+The command creates the comment or edits the existing one, never a second,
+and the loop doesn't count it as a person's involvement.
 
 Confirm the link with `gh pr view --json closingIssuesReferences`: exactly
 that one issue. Fix the description with `gh pr edit` if it doesn't match.
@@ -92,7 +103,8 @@ Otherwise run `pr-workflow:review-branch` again on the new head, with
 the same arguments. Its findings are handled as in stage 1: fixed
 (while only bots have reviewed, amended into the single commit and pushed
 with `git push --force-with-lease=<branch>:<noted SHA>`, never the amended local head; once a person has
-reviewed or commented, new commits pushed normally), or declined by the
+reviewed or commented, not counting the reviewer notes comment, new commits
+pushed normally), or declined by the
 user. If the loop left the commit message
 out of date, update it in the same amend. Keep its outcome as its own
 stage, separate from stage 1. If it stopped on findings the user hasn't
@@ -112,7 +124,8 @@ report that mergeability is unknown.
 If the PR conflicts with its base, or is stacked on a squash-merged parent:
 
 1. Stop and ask the user before rewriting anything if a person has reviewed
-   the PR, started a review thread or commented on it. Only a PR no human
+   the PR, started a review thread or commented on it (the reviewer notes comment
+   doesn't count). Only a PR no human
    has been involved in is rebased unasked.
 2. Verify that the PR is not from a fork (`gh pr view --json
    isCrossRepository`) and that local `HEAD` equals its `headRefOid`; if
@@ -180,6 +193,10 @@ If a step fails, go on to the report and say which flags have no linked
 removal issue.
 
 ## 7. Report
+
+Update the reviewer notes with the same `notes` command, now with the final
+size, test results and declined comments. Edit the description with
+`gh pr edit` only if a later fix changed what the PR does.
 
 Check that the branch is still one commit on its base. Run the loop's `status` command (`copilot_review.py status`) on the PR
 for the final head. State that the PR is ready for human review, with its

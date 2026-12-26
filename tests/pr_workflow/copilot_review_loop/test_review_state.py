@@ -9,6 +9,7 @@ import review_state
 
 PULL = {"repo": "owner/repo", "number": 1, "head": "abc", "head_ref": "1-x", "base": "main",
         "from_fork": False}
+MARKER = "<!-- reviewer-notes -->"
 PERSON = {"type": "User", "login": "author"}
 BOT = {"type": "Bot", "login": github.COPILOT_REST_LOGIN}
 
@@ -23,6 +24,10 @@ def thread(started_by: str, typename: str, resolved: bool = False, state: str = 
             "comments": {"nodes": [{"author": author, "body": "comment", "url": "thread-url", "state": state}]}}
 
 
+def conversation_comment(login: str, body: str) -> dict:
+    return {"id": 1, "user": {"type": "User", "login": login}, "body": body, "html_url": "comment-url"}
+
+
 COPILOT_THREAD = thread(github.COPILOT_GRAPHQL_LOGIN, "Bot")
 PERSON_THREAD = thread("author", "User")
 USER_THREAD = thread("signed-in", "User", thread_id="U")
@@ -34,6 +39,7 @@ def github_with(monkeypatch: pytest.MonkeyPatch):
         monkeypatch.setattr(github, "reviews", lambda repo, number: list(reviews))
         monkeypatch.setattr(github, "review_threads", lambda repo, number: list(threads))
         monkeypatch.setattr(github, "conversation_comments", lambda repo, number: list(conversation))
+        monkeypatch.setattr(github, "viewer_login", lambda: "signed-in")
     return stand_in
 
 
@@ -47,9 +53,13 @@ def github_with(monkeypatch: pytest.MonkeyPatch):
     ([review(BOT, body="Copilot summary")], [], [], False),
     ([], [PERSON_THREAD], [], True),
     ([], [COPILOT_THREAD], [], False),
-    ([], [], [{"user": {"type": "User"}}], True),
+    ([], [], [conversation_comment("signed-in", "Thanks")], True),
+    ([], [], [conversation_comment("signed-in", f"{MARKER}\nSize: 10 lines")], False),
+    ([], [], [conversation_comment("signed-in", f"Quoting {MARKER} in passing")], True),
+    ([], [], [conversation_comment("author", f"{MARKER}\nNot the signed-in user")], True),
 ], ids=["loop reply", "approval", "changes requested", "dismissed approval", "written review", "pending review with a body",
-        "bot review", "thread started by a person", "copilot thread", "conversation comment"])
+        "bot review", "thread started by a person", "copilot thread", "conversation comment", "reviewer notes comment",
+        "marker quoted further down", "marker from another person"])
 def test_human_review_detection(branch_with, reviews, threads, conversation, expected) -> None:
     branch_with(reviews=reviews, threads=threads, conversation=conversation)
     assert review_state.commit_mode(PULL) == ("new-commit" if expected else "rewrite")

@@ -81,7 +81,7 @@ Spring repository.
 - **Branch from the freshly fetched `origin/<default>`**, in its own
   worktree, named `<issue-id>-<description>` (`6-issue-linked-prs`).
 - **The description of the PR includes `Closes #<n>`** for its one leaf
-  issue.
+  issue. The rest of the description is PR10's.
 
 ## PR3. New work becomes a new issue
 
@@ -287,3 +287,26 @@ work as a session of its own.
   never archives itself or others. Archiving can be undone; deleting a
   session is never done unasked. If there is no tool for archiving, or the
   user declines the call, say so once and don't try again.
+
+## PR10. The PR description works as a commit message
+
+The repositories squash with the PR title and description, so the
+description ends up in the history of the default branch. It holds what a
+reader of that history needs: what changed and why, behaviour to know
+about, breaking changes, and the lines other rules require (`Closes #<n>`
+in PR2, the stacking note in PR3, `Flag removal:` in PR7). Keep it true when
+a later fix changes what the PR does.
+
+Notes that only help the reviewer go in one PR comment instead: the size
+against the estimate, what was tested, which review comments were declined,
+where to look first, and gaps that a later issue closes. Keep it short and
+don't repeat the description in it.
+
+- **One comment, never a second.** `submit-pr` writes it after creating the
+  PR and updates it before its final report, when the declined comments and
+  the final test results are known, with the loop's
+  `copilot_review.py notes <file> [pr]`. The command creates the comment or
+  edits the one it finds, and touches no other comment.
+- **It doesn't count as a person's involvement** (PR5, PR6): the loop
+  recognises it by a hidden marker, and every other comment from a person
+  still counts.

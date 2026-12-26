@@ -5,6 +5,7 @@ import time
 import github
 import local_git
 import pr_issue
+import reviewer_notes
 
 _POLL_SECONDS = 30
 _DECISIVE_REVIEW_STATES = {"APPROVED", "CHANGES_REQUESTED", "DISMISSED"}
@@ -139,7 +140,7 @@ def _human_reviewed(repo: str, number: int) -> bool:
     return (
         any(_is_decisive_or_written_by_person(review) for review in github.reviews(repo, number))
         or any(_is_started_by_person(thread) for thread in _threads_with_submitted_comments(github.review_threads(repo, number)))
-        or any(comment["user"]["type"] == "User" for comment in github.conversation_comments(repo, number))
+        or _has_comment_by_person(repo, number)
     )
 
 
@@ -155,6 +156,15 @@ def _is_started_by_person(thread: dict) -> bool:
 def _first_author(thread: dict) -> dict:
     comments = thread["comments"]["nodes"]
     return (comments[0].get("author") or {}) if comments else {}
+
+
+def _has_comment_by_person(repo: str, number: int) -> bool:
+    user_login = github.viewer_login()
+    return any(_is_comment_by_person(comment, user_login) for comment in github.conversation_comments(repo, number))
+
+
+def _is_comment_by_person(comment: dict, user_login: str) -> bool:
+    return comment["user"]["type"] == "User" and reviewer_notes.is_not_reviewer_notes(comment, user_login)
 
 
 def head_status(number: int | None) -> dict:
