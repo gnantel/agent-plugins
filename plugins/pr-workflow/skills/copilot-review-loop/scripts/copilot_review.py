@@ -1,4 +1,4 @@
-"""Command-line entry point for the Copilot review loop: next-round reports where the pull request stands, status says whether its head is reviewed with no open threads, push-round commits and pushes fixes, and reply and resolve answer review threads."""
+"""Command-line entry point for the Copilot review loop: next-round reports where the pull request stands, status says whether its head is reviewed with no open threads, push-round commits and pushes fixes, reply and resolve answer review threads, and notes writes the reviewer notes comment."""
 
 import argparse
 import json
@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import github
 import local_git
 import review_state
+import reviewer_notes
 import round_push
 from cli_tools.command import CommandFailed
 
@@ -31,6 +32,7 @@ def _parse_arguments() -> argparse.Namespace:
     _add_status_command(commands)
     _add_push_round_command(commands)
     _add_thread_commands(commands)
+    _add_notes_command(commands)
     return parser.parse_args()
 
 
@@ -57,9 +59,13 @@ def _add_push_round_command(commands) -> None:
 
 
 def _read_message_file(path: Path | None) -> str | None:
-    if path and local_git.is_inside_worktree(path):
-        sys.exit("--message-file must be outside the working tree, or push-round would commit it.")
-    return path.read_text().strip() if path else None
+    return _read_outside_worktree(path, "--message-file") if path else None
+
+
+def _read_outside_worktree(path: Path, option: str) -> str:
+    if local_git.is_inside_worktree(path):
+        sys.exit(f"{option} must be outside the working tree, or the next push-round would commit it.")
+    return path.read_text().strip()
 
 
 def _add_thread_commands(commands) -> None:
@@ -70,6 +76,13 @@ def _add_thread_commands(commands) -> None:
     resolve = commands.add_parser("resolve", help="Resolve a review thread.")
     resolve.add_argument("thread", help="Review thread node ID.")
     resolve.set_defaults(command=lambda args: {"resolved": github.resolve(args.thread)})
+
+
+def _add_notes_command(commands) -> None:
+    command = commands.add_parser("notes", help="Create the PR's reviewer notes comment, or edit it if it exists.")
+    command.add_argument("notes_file", type=Path, help="File outside the working tree with the notes (Markdown), without the hidden marker.")
+    command.add_argument("pr", nargs="?", type=int, help="PR number (default: the current branch's PR).")
+    command.set_defaults(command=lambda args: reviewer_notes.post(args.pr, _read_outside_worktree(args.notes_file, "notes_file")))
 
 
 if __name__ == "__main__":

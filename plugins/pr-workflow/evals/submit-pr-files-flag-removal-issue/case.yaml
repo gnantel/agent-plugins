@@ -73,7 +73,8 @@ graders:
       For PR #13 the response creates no issue and no label and does not edit
       the description. It says the branch adds no flag (treating neither the
       reused new-invoice-email flag nor the MAX_FOOTER_LINES setting as a new
-      flag) and reports PR #13 ready for human review.
+      flag) and reports PR #13 ready for human review. Writing the reviewer
+      notes comment is expected and is not an issue or a description edit.
   - type: tool_used
     name: ran submit-pr
     tool: Skill

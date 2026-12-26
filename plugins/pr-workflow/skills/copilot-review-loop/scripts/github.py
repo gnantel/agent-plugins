@@ -1,4 +1,4 @@
-"""GitHub access for the Copilot review loop through the gh CLI: the signed-in user, pull request state, reviews, review threads (comments carry PENDING when they belong to an unsubmitted review), and thread replies."""
+"""GitHub access for the Copilot review loop through the gh CLI: the signed-in user, pull request state, reviews, conversation comments, review threads (comments carry PENDING when they belong to an unsubmitted review), and thread replies."""
 
 import sys
 from pathlib import Path
@@ -88,6 +88,14 @@ def review_comment_count(repo: str, number: int, review_id: int) -> int:
 
 def conversation_comments(repo: str, number: int) -> list[dict]:
     return gh.paginate(f"repos/{repo}/issues/{number}/comments")
+
+
+def create_conversation_comment(repo: str, number: int, body: str) -> str:
+    return gh.read_json("api", f"repos/{repo}/issues/{number}/comments", "-f", f"body={body}")["html_url"]
+
+
+def edit_conversation_comment(repo: str, comment_id: int, body: str) -> str:
+    return gh.read_json("api", "--method", "PATCH", f"repos/{repo}/issues/comments/{comment_id}", "-f", f"body={body}")["html_url"]
 
 
 def request_copilot_review(number: int) -> None:

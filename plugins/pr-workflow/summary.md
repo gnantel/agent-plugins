@@ -18,6 +18,10 @@ Full rules: `standards/pull-requests.md` in the pr-workflow plugin.
   happens to be checked out.
 - Problems noticed in passing and follow-ups become issues. Scope decisions
   made in discussion go on the issue as a comment.
+- The PR description reads as a commit message (it ends up in the squash
+  commit): what changed and why, plus the lines other rules require. Notes
+  for the reviewer (size, tests, declined comments) go in one comment,
+  written with `copilot_review.py notes`, never in the description (PR10).
 - Review locally with `review-branch` (it never creates a PR); use
   `submit-pr` to go from a reviewed branch to a PR ready for human review.
 - A PR reaches human review as one commit. Amend every later fix into the

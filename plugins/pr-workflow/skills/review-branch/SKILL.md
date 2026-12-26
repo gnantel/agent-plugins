@@ -120,7 +120,7 @@ If there are no findings, say the branch is clean.
   `git commit --amend` (rule PR6) instead of adding a commit, and update the
   message if a fix changes what the commit does. A branch that already has
   a person's involvement in its PR (a review, a comment or a review thread
-  they started) is the exception: fixes there are new commits.
+  they started; not the reviewer notes comment, rule PR10) is the exception: fixes there are new commits.
   So is a branch with no commit of its own yet (`git rev-list --count
   <base>..HEAD` is 0): commit normally, since amending would rewrite the
   base. So is a stacked branch deliberately split into several commits:
