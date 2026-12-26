@@ -38,7 +38,9 @@ Run git commands from the repository root as plain `git ...` commands, with no
    - New code placed in a layer directory, or in a shared location, when it
      serves only one feature. Check with `git grep` who uses it.
    - New `utils`/`helpers`/`common` modules, or additions to existing ones.
-     Propose the concept-named module or the feature it belongs in.
+     Propose the concept-named module or the feature it belongs in. A class
+     of static helpers named for a specific type or concept (Java's
+     `ExceptionUtils`) is not a grab bag (G10, G20): don't report it.
    - One feature reaching into another feature's internals instead of its
      entry point (`index.ts`, `mod.rs` re-exports, `__init__.py`, public
      classes of a Java package), and new items added to a feature's entry

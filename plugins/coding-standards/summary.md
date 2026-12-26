@@ -60,3 +60,5 @@ Load it before writing or changing Java, Python, Rust or TypeScript code.
   static, private helpers included. Exempt: overrides, interface
   implementations, methods meant to be overridden, framework-called
   methods, and public methods of an injected service.
+- Name types for what they are or do: a plural only for a collection, a role
+  (`...Finder`, `...Parser`) for an action, not `Manager` or `Helper`.

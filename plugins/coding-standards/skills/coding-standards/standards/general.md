@@ -213,7 +213,8 @@ src/
 - **Code used by one feature lives in that feature.** Only code shared by
   several features moves out, into a module named for the concept it
   represents (`money`, `clock`, `http_client`), never into a `utils` or
-  `common` grab bag.
+  `common` grab bag. A class of static helpers named for a specific type or
+  concept, such as Java's `ExceptionUtils`, is not that grab bag (G20).
 - **Features expose a small surface.** Judge exposure at the feature's
   boundary, not per file: files inside a feature may expose things to each
   other as the language requires. Other features use only the feature's
@@ -727,8 +728,54 @@ class Invoice {
   JUnit test).
 - **Exempt: public methods of an injected service.** Callers depend on the
   instance, so that another implementation can take its place.
+- **Single methods, not whole classes.** This rule is no reason to make a
+  class static. When the methods of a static class keep passing the same
+  arguments to each other, make it an object that holds them.
 - **Other languages:** Python and TypeScript often prefer a plain function
   (see their language files). Rust is not covered.
 
 **Why:** a static method cannot read or change the object, so the reader
 needs to check less, and the method can be called without one.
+
+---
+
+## G20. Name types for what they are or do
+
+A class, record, interface, enum, struct, trait or type alias is named for
+what it is or what it does: a reader who sees only the name should guess its
+job.
+
+- **A plural names only a collection** of those things. A class that finds
+  annotated methods is an `AnnotatedMethodsFinder`, not `AnnotatedMethods`.
+  A name for one group of values, such as `ImportSettings` or `RetryOptions`,
+  is fine.
+- **A class whose job is an action is named for its role:** `...Finder`,
+  `...Factory`, `...Resolver`, `...Parser`. Vague roles (`Manager`, `Helper`,
+  `Processor`) don't count, unless a framework names the role and the type
+  implements or extends that framework type: a class implementing Spring's
+  `BeanPostProcessor` may keep `Processor`.
+- **A class with only static methods** follows the same rule, or its
+  language's convention for static helpers, such as Java's `ExceptionUtils`.
+  `Utils` follows a specific type or concept, never `CommonUtils` or a bare
+  `Utils`.
+
+Bad (it finds methods, yet reads like a list of them):
+
+```java
+class AnnotatedMethods {
+    List<Method> in(Class<?> type) { ... }
+}
+```
+
+Good:
+
+```java
+class AnnotatedMethodsFinder {
+    List<Method> in(Class<?> type) { ... }
+}
+```
+
+**Why:** a name that promises a collection or a value sends the reader to the
+body to learn what the type does.
+
+This rule doesn't cover file and package names.
