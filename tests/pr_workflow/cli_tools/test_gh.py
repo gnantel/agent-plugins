@@ -48,3 +48,16 @@ def test_paginated_pages_are_flattened_into_one_list(fake_gh) -> None:
     fake_gh.replies(stdout=json.dumps([[{"id": 1}, {"id": 2}], [{"id": 3}]]))
     assert gh.paginate("repos/o/r/pulls/1/reviews") == [{"id": 1}, {"id": 2}, {"id": 3}]
     assert fake_gh.last_call()["arguments"] == ["api", "--paginate", "--slurp", "repos/o/r/pulls/1/reviews"]
+
+
+def test_send_json_sends_the_payload_on_stdin_with_the_method_and_path(fake_gh) -> None:
+    fake_gh.replies()
+    gh.send_json("PUT", "repos/o/r/rulesets/7", {"name": "main"})
+    assert fake_gh.last_call()["arguments"] == ["api", "-X", "PUT", "repos/o/r/rulesets/7", "--input", "-"]
+    assert json.loads(fake_gh.last_call()["stdin"]) == {"name": "main"}
+
+
+def test_send_json_failure_propagates(fake_gh) -> None:
+    fake_gh.replies(stderr="forbidden", exit_code=1)
+    with pytest.raises(CommandFailed, match="forbidden"):
+        gh.send_json("PATCH", "repos/o/r", {})

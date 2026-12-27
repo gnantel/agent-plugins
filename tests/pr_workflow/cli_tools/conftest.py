@@ -10,7 +10,7 @@ import pytest
 FAKE_GH = """#!/usr/bin/env python3
 import json, os, sys
 with open(os.environ["FAKE_GH_LOG"], "w") as log:
-    json.dump({"arguments": sys.argv[1:], "cwd": os.getcwd()}, log)
+    json.dump({"arguments": sys.argv[1:], "cwd": os.getcwd(), "stdin": sys.stdin.read() if "--input" in sys.argv else ""}, log)
 sys.stderr.write(os.environ.get("FAKE_GH_STDERR", ""))
 sys.stdout.write(os.environ.get("FAKE_GH_STDOUT", ""))
 sys.exit(int(os.environ.get("FAKE_GH_EXIT", "0")))
