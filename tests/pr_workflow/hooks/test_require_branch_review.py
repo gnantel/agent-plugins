@@ -8,20 +8,19 @@ from pathlib import Path
 
 import pytest
 
-from hook_repository import HOOK, git, record_review
+from hook_repository import HOOK, assert_names_skills, git, record_review
 
 BLOCKED = 2
 ALLOWED = 0
+_PR_CREATE_COMMAND = "gh pr create --title 'T' --body-file /tmp/body.md"
 
 
 def run_hook(tool_name: str, tool_input: dict, cwd: Path) -> int:
-    event = json.dumps({"tool_name": tool_name, "tool_input": tool_input, "cwd": str(cwd)})
-    return subprocess.run([sys.executable, "-B", str(HOOK)], input=event,
-                          capture_output=True, text=True).returncode
+    return _run_hook_process(tool_name, tool_input, cwd).returncode
 
 
 def create_pr(cwd: Path) -> int:
-    return run_hook("Bash", {"command": "gh pr create --title 'T' --body-file /tmp/body.md"}, cwd)
+    return run_hook("Bash", {"command": _PR_CREATE_COMMAND}, cwd)
 
 
 def test_unrelated_commands_are_allowed(repository: Path) -> None:
@@ -29,7 +28,9 @@ def test_unrelated_commands_are_allowed(repository: Path) -> None:
 
 
 def test_pr_creation_is_blocked_without_a_review(repository: Path) -> None:
-    assert create_pr(repository) == BLOCKED
+    result = _run_hook_process("Bash", {"command": _PR_CREATE_COMMAND}, repository)
+    assert result.returncode == BLOCKED
+    assert_names_skills(result.stderr)
 
 
 def test_pr_creation_is_allowed_once_the_head_is_reviewed(repository: Path) -> None:
@@ -173,3 +174,8 @@ def test_environment_variables_in_the_cd_target_are_expanded(repository: Path, i
 def test_cd_split_from_pr_creation_by_a_line_continuation_still_applies(repository: Path, issue_worktree: Path) -> None:
     record_review(issue_worktree)
     assert run_hook("Bash", {"command": f"cd {issue_worktree} \\\n&& gh pr create --title T"}, repository) == ALLOWED
+
+
+def _run_hook_process(tool_name: str, tool_input: dict, cwd: Path) -> subprocess.CompletedProcess:
+    event = json.dumps({"tool_name": tool_name, "tool_input": tool_input, "cwd": str(cwd)})
+    return subprocess.run([sys.executable, "-B", str(HOOK)], input=event, capture_output=True, text=True)

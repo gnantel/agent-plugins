@@ -51,33 +51,56 @@ of this skill's folder).
 
 ## 2. Find the reviewers
 
-The reviewers are **every** agent type available to you whose name matches
-`<plugin>:<name>-reviewer`, from any plugin. Being available means the
-plugin is enabled for this project, so run them all; do not skip a reviewer
-because its plugin is not `pr-workflow`, and do not decide yourself
-whether a project needs it. Each reviewer knows where its own plugin's rules
-are and ignores files outside its scope.
+The reviewers are **every** registered agent type available to you whose
+name matches `<plugin>:<name>-reviewer` (Claude Code) or `*-reviewer`
+(natively loaded Antigravity plugins, listed in `invoke_subagent`'s
+available subagents as `<name>-reviewer`). Being registered means the plugin
+is enabled for this project (global or workspace-scoped), so run them all;
+do not skip a reviewer because its plugin is not `pr-workflow`, and do not
+decide yourself whether a project needs it. Each reviewer knows where its
+own plugin's rules are and ignores files outside its scope.
 
 The one exception is a branch with no source or configuration change. There,
-run only `pr-workflow:scope-reviewer`, since scope creep happens in any kind
-of change, and, if docs changed, every reviewer whose description says it
-reviews changed docs, such as `coding-standards:docs-reviewer` (doc comments
-in code don't count as docs). Then continue as usual and record the review
-in step 7.
+run only `scope-reviewer` (`pr-workflow:scope-reviewer` in Claude Code),
+since scope creep happens in any kind of change, and, if docs changed,
+every reviewer whose description says it reviews changed docs, such as
+`docs-reviewer` (`coding-standards:docs-reviewer` in Claude Code) — doc
+comments in code don't count as docs. Then continue as usual and record the
+review in step 7.
 
-List the reviewers you found before launching them.
+In Antigravity, when no `*-reviewer` agent type is registered — or when an
+enabled plugin lacks registered agents (for example, a mixed setup where
+some plugins were installed without native agent registration) — find
+**enabled** plugins only rather than globbing all sibling plugin directories:
 
-When no agent type matches `<plugin>:<name>-reviewer` (as in Antigravity),
-look for `agents/*-reviewer.md` in every plugin folder beside this one (the
-parent directory of `${CLAUDE_PLUGIN_ROOT}`, including `pr-workflow` itself),
-for example `<plugins-dir>/*/agents/*-reviewer.md`. Apply the same rule as
-above: select every reviewer file found, except on a branch with no source
-or configuration change, where you select only `pr-workflow`'s
-`agents/scope-reviewer.md` and, if docs changed, every reviewer file whose
+- First, if Antigravity's language server is reachable
+  (`ANTIGRAVITY_LS_ADDRESS` and `ANTIGRAVITY_CSRF_TOKEN`), query
+  `GetAllPlugins` with `workspaceUris` set to the active repository or
+  worktree URI so workspace-scoped plugins (such as `.agents/plugins/` or
+  `.agents/plugins.json`) are included alongside global ones. Project only
+  `name`, `path`, `disabled`, and `agents` (never read `GetAllPlugins`
+  unfiltered, as it inlines every `SKILL.md`), keep plugins where
+  `disabled` is false or omitted, and convert any `file://` URI in `path`
+  to a filesystem path by stripping the scheme and percent-decoding it.
+- Otherwise, run `agy plugin list --json` and keep entries where `enabled`
+  is true. Because `agy plugin list --json` covers only global installed
+  plugins, also check any workspace-scoped plugins in `.agents/plugins/` or
+  `.agents/plugins.json` (respecting `include_only` and `exclude`, and
+  skipping any with `"disabled": true` in `plugin.json`).
+
+For each enabled plugin whose reviewers are not already registered as
+available `*-reviewer` subagent types (deduplicating against the registered
+reviewers by reviewer name), look for `agents/*-reviewer.md` inside that
+enabled plugin's directory. Apply the same rule as above: select every
+reviewer file found, except on a branch with no source or configuration
+change, where you select only `pr-workflow`'s `agents/scope-reviewer.md`
+and, if docs changed, every reviewer file in an enabled plugin whose
 frontmatter `description` says it reviews changed docs (such as
-`coding-standards`'s `agents/docs-reviewer.md`). Treat each file's
+`coding-standards`'s `agents/docs-reviewer.md`). Treat each fallback file's
 `<plugin>/agents/<name>-reviewer.md` path as its reviewer name when listing
-what you found.
+what you found alongside any registered reviewers.
+
+List all reviewers you found before launching them.
 
 If neither way finds a reviewer, stop and tell the user that no reviewers
 were found and where you looked. Do not review the changes yourself instead,
@@ -86,34 +109,45 @@ recorded.
 
 ## 3. Run the reviewers in parallel
 
-Launch every reviewer from step 2 **in one message**, so they run in
-parallel. Give each one the same prompt: the base ref, the issue number
-from step 1 (with the full issue text when the user gave it, and the
-instruction to look nothing up), and the list of changed files with their
-languages. Reviewers ignore files outside their own scope.
-`pr-workflow:scope-reviewer` gets every changed file instead, including documentation and untracked files
-(`git ls-files --others --exclude-standard`), since scope creep can be in
-any file.
+Launch every reviewer from step 2 **in one message** (one turn), so both
+registered reviewers and any enabled-plugin fallback reviewer files run in
+parallel:
 
-When `pr-workflow:scope-reviewer` flags changes outside the issue, the
-fix is never to delete the work: after confirming with the user, open a new
-issue for it (rule PR3) and move it to its own branch and PR.
+- **Registered reviewer agents:** invoke each with its registered agent type
+  (in Antigravity, `invoke_subagent` with `TypeName` set to its registered
+  name and `Workspace: "inherit"`). Give each one the same prompt: the
+  repository or worktree path (when using `invoke_subagent`), the base ref,
+  the issue number from step 1 (with the full issue text when the user gave
+  it, and the instruction to look nothing up), the list of changed files with
+  their languages, and the instruction to report findings only and not edit
+  any files. Reviewers ignore files outside their own scope.
+  `scope-reviewer` (`pr-workflow:scope-reviewer` in Claude Code) gets every
+  changed file instead, including documentation and untracked files
+  (`git ls-files --others --exclude-standard`), since scope creep can be in
+  any file. In Antigravity, if `${CLAUDE_PLUGIN_ROOT}` arrives unexpanded in
+  a registered reviewer's instructions, also tell it its plugin folder path
+  to use for `${CLAUDE_PLUGIN_ROOT}` (the sibling folder of `pr-workflow`,
+  or its path from `GetAllPlugins` / `.agents/plugins*` when
+  workspace-scoped).
+- **Enabled-plugin fallback reviewer files:** start one subagent per file
+  in the same turn (in Antigravity, one `invoke_subagent` call per file with
+  `TypeName: "self"` and `Workspace: "inherit"`). In each subagent's prompt,
+  include:
+  - the full text of its `agents/<name>-reviewer.md` file as its
+    instructions
+  - the absolute path to use wherever those instructions mention
+    `${CLAUDE_PLUGIN_ROOT}`: that reviewer's own plugin folder (the
+    grandparent of its `agents/<name>-reviewer.md` file)
+  - the same inputs as above: the repository or worktree path, the base ref,
+    the issue number (with the full issue text when the user gave it, and the
+    instruction to look nothing up), and the changed files (every changed
+    file, including docs and untracked files, for `scope-reviewer`)
+  - the instruction to report findings only and not edit any files
 
-When running reviewer files found in step 2 (because no
-`<plugin>:<name>-reviewer` agent type is available), start one subagent per
-file **in one turn** so they run in parallel (in Antigravity, one
-`invoke_subagent` call per file with `TypeName: "self"`). In each
-subagent's prompt, include:
-
-- the full text of its `agents/<name>-reviewer.md` file as its instructions
-- the absolute path to use wherever those instructions mention
-  `${CLAUDE_PLUGIN_ROOT}`: that reviewer's own plugin folder (the
-  grandparent of its `agents/<name>-reviewer.md` file)
-- the same inputs as above: the repository or worktree path, the base ref,
-  the issue number (with the full issue text when the user gave it, and the
-  instruction to look nothing up), and the changed files (every changed file,
-  including docs and untracked files, for `scope-reviewer`)
-- the instruction to report findings only and not edit any files
+When `scope-reviewer` (`pr-workflow:scope-reviewer` in Claude Code) flags
+changes outside the issue, the fix is never to delete the work: after
+confirming with the user, open a new issue for it (rule PR3) and move it to
+its own branch and PR.
 
 Wait for every subagent to return before consolidating in step 4.
 
@@ -216,5 +250,5 @@ never just update the marker to the new HEAD.
 End with the issue, the findings raised, which were fixed (with commits) and
 which the user declined, and that the review is recorded for this commit.
 If the review was triggered by a blocked PR creation, point the user to
-`pr-workflow:submit-pr`, which creates the PR and carries it through
-Copilot's review.
+`submit-pr` (`pr-workflow:submit-pr` in Claude Code), which creates the PR
+and carries it through Copilot's review.

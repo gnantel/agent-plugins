@@ -48,7 +48,7 @@ stop before the review: show both sizes and propose a split from the files
 the diff touches. A PR that already exists is not split: report the
 comparison and go on.
 
-Run `pr-workflow:review-branch` with the arguments. Continue once it has
+Run `review-branch` (`pr-workflow:review-branch` in Claude Code) with the arguments. Continue once it has
 recorded the review for the current commit. If it stopped (no leaf issue, a
 PR linked to a different issue, findings the user hasn't settled), stop too.
 Keep its outcome: findings raised, fixed and declined.
@@ -90,7 +90,7 @@ Confirm the link once the PR is retargeted to the default branch.
 ## 3. Run the Copilot loop
 
 Note the head commit (`git rev-parse HEAD`) as the pre-loop head. Run
-`pr-workflow:copilot-review-loop` on the PR. Keep its report: rounds,
+`copilot-review-loop` (`pr-workflow:copilot-review-loop` in Claude Code) on the PR. Keep its report: rounds,
 fixes, declined comments, follow-up issues, how it ended (including why it
 stopped, if it did) and anything left for the user.
 
@@ -103,7 +103,7 @@ If they differ, note the PR's head SHA (`gh pr view --json headRefOid`) as
 the lease. It must equal local `HEAD`: if it doesn't, a commit was pushed
 that the local branch lacks (or the push didn't land), so stop, report
 both SHAs and ask the user to sync instead of reviewing and rewriting.
-Otherwise run `pr-workflow:review-branch` again on the new head, with
+Otherwise run `review-branch` (`pr-workflow:review-branch` in Claude Code) again on the new head, with
 the same arguments. Its findings are handled as in stage 1: fixed
 (while only bots have reviewed, amended into the single commit and pushed
 with `git push --force-with-lease=<branch>:<noted SHA>`, never the amended local head; once a person has

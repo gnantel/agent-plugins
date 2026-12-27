@@ -36,7 +36,7 @@ needs gh 2.104 or later for sub-issues):
 4. The implementing session works in a git worktree of its own, on a
    branch named `<issue-id>-<description>` (for example
    `6-issue-linked-prs`), cut from the freshly fetched remote default
-   branch (`git fetch origin`, then `pr-workflow:cleanup`, which checks
+   branch (`git fetch origin`, then `cleanup` (`pr-workflow:cleanup` in Claude Code), which checks
    `git worktree list` across every worktree path and never touches the
    current worktree or its branch). Never cut from a local default branch
    that may be stale. When the change deliberately stacks on an open PR
@@ -57,7 +57,7 @@ needs gh 2.104 or later for sub-issues):
      edit files only inside it, and run every command there through its
      working directory or a leading `cd <worktree> &&`.
 5. If the session is already in a worktree, run `git fetch origin` (then
-   `pr-workflow:cleanup`) and check
+   `cleanup` (`pr-workflow:cleanup` in Claude Code)) and check
    that the branch contains its base, `origin/<default>` or the parent
    branch it stacks on
    (`git merge-base --is-ancestor origin/<base> HEAD`). If it doesn't and
@@ -117,7 +117,7 @@ lever for getting it to follow the rules.
    `origin/<default>`, load `coding-standards`, one PR per leaf issue, docs describe what is true,
    one commit amended in place, compare its size with the issue's estimate
    before the PR, verify Done when for real, ship with
-   `pr-workflow:submit-pr`, record the review only with `review-branch` step
+   `submit-pr` (`pr-workflow:submit-pr` in Claude Code), record the review only with `review-branch` step
    7, never merge, ask only for the user's decisions) live in
    `brief-template.md` next to this file.
    Edit the template to change them for every brief.
@@ -151,7 +151,7 @@ lever for getting it to follow the rules.
    persistent session.
 4. While the child works, it owns its PR, including the user's review
    comments: forward them to it instead of fixing them. After a verified
-   merge, archive the idle child session, then run `pr-workflow:cleanup`,
+   merge, archive the idle child session, then run `cleanup` (`pr-workflow:cleanup` in Claude Code),
    as PR9 says.
    In Antigravity, use the `conversations` skill: call
    `ListConversations` (with `"projectId": "$ANTIGRAVITY_PROJECT_ID"` when
