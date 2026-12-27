@@ -13,6 +13,10 @@ stop with a reason, go on to the report.
 
 Arguments: `$ARGUMENTS`, passed on to `review-branch`.
 
+If `${CLAUDE_PLUGIN_ROOT}` arrives unexpanded (as in Antigravity), replace it
+with the plugin folder containing `skills/` and `standards/` (the grandparent
+of this skill's folder).
+
 ## 1. Review the branch
 
 If the branch is already pushed, note the remote tip first

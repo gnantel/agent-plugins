@@ -6,6 +6,9 @@ argument-hint: "[owner/name]"
 
 # Repository settings
 
+If `${CLAUDE_SKILL_DIR}` arrives unexpanded (as in Antigravity), replace it
+with the folder containing this `SKILL.md`.
+
 The standard set is in `${CLAUDE_SKILL_DIR}/scripts/standard.json`: merge
 methods and squash message, and one ruleset on the default branch (no deletion,
 no force push, linear history, pull requests with 0 approvals, resolved

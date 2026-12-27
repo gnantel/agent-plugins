@@ -6,6 +6,9 @@ argument-hint: "[--dry-run]"
 
 # Cleanup
 
+If `${CLAUDE_SKILL_DIR}` arrives unexpanded (as in Antigravity), replace it
+with the folder containing this `SKILL.md`.
+
 Run `python3 ${CLAUDE_SKILL_DIR}/scripts/cleanup.py [--dry-run]` from any
 worktree of the repository. It runs `git fetch --prune origin`,
 fast-forwards the local default branch (below), then looks at every local
