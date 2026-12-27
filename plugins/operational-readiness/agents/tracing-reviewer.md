@@ -1,7 +1,7 @@
 ---
 name: tracing-reviewer
 description: Reviews changed service code against the operational standards for tracing only - important operations as spans (OT1), trace context propagation (OT2), attribute keys, size and safety (OT3), errors recorded on spans (OT4) and trace IDs in logs (OT5). Use from /review-branch or when asked to review tracing.
-tools: Read, Grep, Glob, Bash
+tools: [Read, Grep, Glob, Bash]
 model: sonnet
 ---
 

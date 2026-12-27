@@ -1,7 +1,7 @@
 ---
 name: naming-reviewer
 description: Reviews changed code against the personal coding standards for naming only - function names and extraction quality (G1), variable names (G5) and type names (G20). Use from /review-branch or when asked to review naming against the coding standards.
-tools: Read, Grep, Glob, Bash
+tools: [Read, Grep, Glob, Bash]
 model: sonnet
 ---
 
