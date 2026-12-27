@@ -80,12 +80,16 @@ Spring repository.
   not. Review judges the change against it.
 - **Branch from the freshly fetched `origin/<default>`**, in its own
   worktree, named `<issue-id>-<description>` (`6-issue-linked-prs`).
-  Keep the worktree at `.claude/worktrees/<issue-id>-<description>` in every
-  tool, so `cleanup` and people find them in one place. Without
-  `EnterWorktree` (as in Antigravity), create it with `git worktree add`,
-  edit files only inside it, and run every command in it through the
-  command's working directory or a leading `cd <worktree> &&`; the
-  branch-review hook follows both.
+  Use the tool's native worktree when it provides one (Claude Code's
+  `EnterWorktree` puts them under `.claude/worktrees/<issue-id>-<description>`,
+  and Antigravity puts native worktrees in its own worktree directory);
+  `cleanup` finds all worktrees from `git worktree list` regardless of
+  path. When a session starts on the main checkout without a native
+  worktree or `EnterWorktree`, create one with `git worktree add` (such as
+  under `.claude/worktrees/<issue-id>-<description>`), edit files only
+  inside it, and run every command in it through the command's working
+  directory or a leading `cd <worktree> &&`; the branch-review hook
+  follows both.
 - **The description of the PR includes `Closes #<n>`** for its one leaf
   issue. The rest of the description is PR10's.
 
@@ -254,8 +258,15 @@ work as a session of its own.
 
 - **When the user says to start an issue,** the session starts a child
   session for it with the brief from `issues.py brief`, tells the user and
-  links the session. This holds for a single issue too. Writing an issue is
+  links the session (for example with `conversation://<id>` in
+  Antigravity). This holds for a single issue too. Writing an issue is
   not the user's word to start it.
+  - In Claude desktop, use `start_session`.
+  - In Antigravity, use the built-in `conversations` skill
+    (`CreateConversation` with `projectId: "$ANTIGRAVITY_PROJECT_ID"` when
+    set, `title`, and `prompt: [{"text": "<brief>"}]`), not
+    `invoke_subagent` (which runs an in-turn subagent rather than an
+    independent child session).
 - **The child has its own worktree and branch** (PR2), cut from the freshly
   fetched `origin/<default>`, or from the parent branch when stacking
   (PR3).
@@ -265,16 +276,18 @@ work as a session of its own.
   comments (PR8). The planning session forwards comments to the child
   instead of fixing them itself.
 - **Exceptions:** the user asks for the issue to be done in the current
-  session, or the environment cannot start sessions (no tool for it is
-  available; the desktop app's `start_session` is one). Then the current
-  session implements the issue in a worktree entered with `EnterWorktree`,
-  and says so.
-  Without `EnterWorktree` (as in Antigravity), follow PR2's worktree
-  rule.
+  session, or the environment cannot start sessions (neither a session
+  tool such as `start_session` nor Antigravity's `conversations` API is
+  available). Then the current session implements the issue in its own
+  worktree (entered with `EnterWorktree`, a native worktree, or created
+  per PR2's worktree rule), and says so.
 - **After a merge,** the planning session archives the finished child
   sessions without asking, in the same turn, whether the user reports the
-  merge or it notices one. Archive is a capability, such as the desktop
-  app's `archive_session`. In order:
+  merge or it notices one. Archive is a capability such as the desktop
+  app's `archive_session`, or Antigravity's `conversations` skill
+  (`ListConversations` with `projectId` and `parentConversationId`,
+  `GetConversation` to check `state.runState` is `"RUN_STATE_IDLE"`, and
+  `UpdateConversation` with `"annotations": {"archived": true}`). In order:
   1. Check on GitHub that the PR merged, for the session of that issue and
      for every other child session it started. A PR closed without merging
      is not merged.
@@ -293,8 +306,9 @@ work as a session of its own.
   reports as merged. A session that is still working, is waiting for the
   user or has another open PR is left alone and reported. A child session
   never archives itself or others. Archiving can be undone; deleting a
-  session is never done unasked. If there is no tool for archiving, or the
-  user declines the call, say so once and don't try again.
+  session (such as `DeleteConversation`) is never done unasked. If there
+  is no tool for archiving, or the user declines the call, say so once and
+  don't try again.
 
 ## PR10. The PR description works as a commit message
 

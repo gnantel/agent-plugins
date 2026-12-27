@@ -33,25 +33,29 @@ needs gh 2.104 or later for sub-issues):
    exceptions). When the user says to start it, follow "Delegating to child
    sessions", even for a single issue. A child session implements its issue
    itself and starts no further child session.
-4. The implementing session works in a git worktree of its own at
-   `.claude/worktrees/<issue-id>-<description>` (Claude Code's own
-   convention), on a branch named `<issue-id>-<description>` (for example
+4. The implementing session works in a git worktree of its own, on a
+   branch named `<issue-id>-<description>` (for example
    `6-issue-linked-prs`), cut from the freshly fetched remote default
-   branch: `git fetch origin`, then
-   `git worktree add -b <branch> .claude/worktrees/<issue-id>-<description> origin/<default>`.
-   The session's folder must be that worktree: a child session starts in
-   it, or enters it with `EnterWorktree` if it started on the main
-   checkout. Don't create a worktree elsewhere and `cd` into it: the
-   branch-review hook, the review marker and the session folder must be the
-   same place. Right after the
-   fetch, run `pr-workflow:cleanup` to remove local branches and worktrees
-   whose PRs merged; it never touches the current worktree or its branch.
-   Never cut from a
-   local default branch that may be stale. When the change deliberately
-   stacks on an open PR (rule PR3), cut from that PR's freshly fetched
-   branch (`origin/<parent-branch>`) instead.
-   Without `EnterWorktree` (as in Antigravity), follow PR2's worktree rule
-   in `standards/pull-requests.md`.
+   branch (`git fetch origin`, then `pr-workflow:cleanup`, which checks
+   `git worktree list` across every worktree path and never touches the
+   current worktree or its branch). Never cut from a local default branch
+   that may be stale. When the change deliberately stacks on an open PR
+   (rule PR3), cut from that PR's freshly fetched branch
+   (`origin/<parent-branch>`) instead.
+   - With a native worktree or `EnterWorktree` (Claude Code uses
+     `.claude/worktrees/<issue-id>-<description>`; Antigravity places
+     native worktrees in its own worktree directory): the session's folder
+     must be that worktree (a child session starts in it, or enters it
+     with `EnterWorktree` if it started on the main checkout). Don't
+     create a worktree elsewhere and `cd` into it when `EnterWorktree` is
+     available: the branch-review hook, the review marker and the session
+     folder must be the same place.
+   - Without a native worktree or `EnterWorktree` (such as an Antigravity
+     session started on the main checkout): follow PR2's worktree rule in
+     `standards/pull-requests.md`—create it with
+     `git worktree add -b <branch> .claude/worktrees/<issue-id>-<description> origin/<default>`,
+     edit files only inside it, and run every command there through its
+     working directory or a leading `cd <worktree> &&`.
 5. If the session is already in a worktree, run `git fetch origin` (then
    `pr-workflow:cleanup`) and check
    that the branch contains its base, `origin/<default>` or the parent
@@ -138,17 +142,33 @@ lever for getting it to follow the rules.
    put to the user, never guessed.
 3. Start the child session with the finished brief, tell the user and link
    the session. Write no code in the planning session.
+   In Antigravity, load the `conversations` skill and call
+   `CreateConversation` (with `"projectId": "$ANTIGRAVITY_PROJECT_ID"` when
+   set, `"title"`, optional `"model"` or `"environmentId"`, and
+   `"prompt": [{"text": "<brief>"}]`), then link the returned
+   `conversation.id` with `[<label>](conversation://<id>)`. Use
+   `conversations`, not `invoke_subagent`, so the child is a separate
+   persistent session.
 4. While the child works, it owns its PR, including the user's review
    comments: forward them to it instead of fixing them. After a verified
    merge, archive the idle child session, then run `pr-workflow:cleanup`,
    as PR9 says.
+   In Antigravity, use the `conversations` skill: call
+   `ListConversations` (with `"projectId": "$ANTIGRAVITY_PROJECT_ID"` when
+   set, `"parentConversationId": "$ANTIGRAVITY_CONVERSATION_ID"`, and
+   `"includeArchived": false`) to find
+   child sessions, `GetConversation` to confirm `state.runState` is
+   `"RUN_STATE_IDLE"`, and `UpdateConversation` with
+   `"annotations": {"archived": true}` to archive each merged idle child
+   (never `DeleteConversation`).
 
 Running several child sessions at once:
 
-- Each needs its own worktree under `.claude/worktrees/`, and its session
-  runs in that worktree. Starting them from a session opened on a
-  folder that isn't a git repository (such as `~/work`) makes them share
-  one checkout.
+- Each needs its own worktree (a native worktree, under
+  `.claude/worktrees/`, or created per PR2 when starting on the main
+  checkout), and its session runs in that worktree. Starting them from a
+  session opened on a folder that isn't a git repository (such as
+  `~/work`) or without separate worktrees makes them share one checkout.
 - Group issues so that no two running sessions touch the same files, and
   order the rest by dependency (see "Sizing and splitting").
 - Keep only a few sessions running at once, to stay within usage limits.

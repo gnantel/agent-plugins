@@ -65,7 +65,8 @@ For every Antigravity session, include `summary.md` in `~/.gemini/AGENTS.md`
   `standards/pull-requests.md`.
 - PRs you create yourself outside Claude (GitHub web UI, the GitHub CLI in
   your own terminal) are not covered by the hook.
-- In Antigravity: there are no child sessions or `EnterWorktree`, so the
-  current session implements the issue in a worktree created with
-  `git worktree add` under `.claude/worktrees/`, and `/review-branch` runs
-  each `agents/*-reviewer.md` file in a generic subagent.
+- In Antigravity: child sessions and post-merge archiving use the built-in
+  `conversations` skill, sessions use native worktrees or `git worktree add`
+  when started on the main checkout (`cleanup` handles worktrees at any
+  path), and `/review-branch` runs each `agents/*-reviewer.md` file in a
+  generic subagent.
