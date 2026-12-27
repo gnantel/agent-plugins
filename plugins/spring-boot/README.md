@@ -10,6 +10,14 @@ reviewer joins `/pr-workflow:review-branch` automatically.
 /plugin install spring-boot@personal
 ```
 
+In Antigravity (copies the plugin into `~/.gemini/config/plugins/`, so rerun
+after updating; reviewers run as generic subagents under
+`/pr-workflow:review-branch`):
+
+```bash
+agy plugin install ~/work/claude-plugins/plugins/spring-boot
+```
+
 | Path | Purpose |
 |---|---|
 | `skills/spring-boot/standards/general.md` | The rules (SB1–SB7) |

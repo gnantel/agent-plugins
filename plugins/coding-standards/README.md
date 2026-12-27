@@ -10,6 +10,17 @@ narrow style reviewers that join `/pr-workflow:review-branch`.
 /plugin install coding-standards@personal
 ```
 
+In Antigravity (copies the plugin into `~/.gemini/config/plugins/`, so rerun
+after updating):
+
+```bash
+agy plugin install ~/work/claude-plugins/plugins/coding-standards
+```
+
+For every Antigravity session, include `summary.md` in `~/.gemini/AGENTS.md`
+(or `~/.gemini/GEMINI.md`):
+`@[coding-standards](~/work/claude-plugins/plugins/coding-standards/summary.md)`.
+
 | Path | Purpose |
 |---|---|
 | `skills/coding-standards/standards/` | The rules: `general.md` plus one file per language |
@@ -63,3 +74,6 @@ some, or when jscpd is missing or fails.
 - Reviewing: the reviewers run as part of `/pr-workflow:review-branch`, which comes
   from the [pr-workflow](../pr-workflow) plugin. Install it too for the issue,
   PR and review workflow.
+- In Antigravity: the reviewers are not registered as agent types, so
+  `/pr-workflow:review-branch` runs each `agents/*-reviewer.md` file in a
+  generic subagent.

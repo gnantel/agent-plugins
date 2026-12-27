@@ -10,6 +10,14 @@ join `/pr-workflow:review-branch` automatically.
 /plugin install operational-readiness@personal
 ```
 
+In Antigravity (copies the plugin into `~/.gemini/config/plugins/`, so rerun
+after updating; reviewers run as generic subagents under
+`/pr-workflow:review-branch`):
+
+```bash
+agy plugin install ~/work/claude-plugins/plugins/operational-readiness
+```
+
 | Path | Purpose |
 |---|---|
 | `skills/operational-readiness/standards/general.md` | The rules: metrics (OM), logging (OL), resilience (OR), tracing (OT), feature gating (OF) |

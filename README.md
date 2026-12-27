@@ -48,6 +48,28 @@ and describing that project's tools in `.claude/operational.md` (metrics
 library and naming, logging library and required fields, resilience library
 and default policies).
 
+In Antigravity, install each plugin from the local checkout with
+`agy plugin install`:
+
+```bash
+agy plugin install ~/work/claude-plugins/plugins/coding-standards
+agy plugin install ~/work/claude-plugins/plugins/pr-workflow
+agy plugin install ~/work/claude-plugins/plugins/operational-readiness
+agy plugin install ~/work/claude-plugins/plugins/spring-boot
+```
+
+`agy plugin install` copies each plugin into `~/.gemini/config/plugins/`, so
+run it again after updating the checkout. Toggle a per-project plugin with
+`agy plugin enable <name>` or `agy plugin disable <name>`.
+
+To load the summaries in every Antigravity session, include them in
+`~/.gemini/AGENTS.md` (or `~/.gemini/GEMINI.md`) using `@[label](path)`:
+
+```markdown
+@[coding-standards](~/work/claude-plugins/plugins/coding-standards/summary.md)
+@[pr-workflow](~/work/claude-plugins/plugins/pr-workflow/summary.md)
+```
+
 ## How reviews work
 
 `/pr-workflow:review-branch` runs every enabled agent named `*-reviewer`, from
@@ -63,12 +85,18 @@ Adding a review plugin that follows this shape extends `/review-branch` with no
 other changes. When Claude creates a PR, the pr-workflow hook blocks
 it until the current commit has passed `/review-branch`.
 
+In Antigravity, there are no child sessions and plugin reviewers are not
+registered as agent types: the current session implements the issue in a
+worktree created with `git worktree add`, and `/review-branch` runs each
+`agents/<name>-reviewer.md` file in parallel in a generic subagent.
+
 ## Changing rules
 
 Edit the plugin's `standards/` files, bump its `version` in
 `.claude-plugin/plugin.json`, then run `/plugin marketplace update personal`.
 Rules that reviews keep flagging should become lint or ast-grep checks in the
 project template instead.
+In Antigravity, rerun `agy plugin install <path>` for the updated plugin.
 
 ## Tests and evals
 

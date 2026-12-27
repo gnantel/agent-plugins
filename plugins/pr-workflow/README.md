@@ -11,6 +11,17 @@ creation, and the Copilot review loop.
 /plugin install pr-workflow@personal
 ```
 
+In Antigravity (copies the plugin into `~/.gemini/config/plugins/`, so rerun
+after updating):
+
+```bash
+agy plugin install ~/work/claude-plugins/plugins/pr-workflow
+```
+
+For every Antigravity session, include `summary.md` in `~/.gemini/AGENTS.md`
+(or `~/.gemini/GEMINI.md`):
+`@[pr-workflow](~/work/claude-plugins/plugins/pr-workflow/summary.md)`.
+
 | Path | Purpose |
 |---|---|
 | `skills/review-branch/SKILL.md` | `/pr-workflow:review-branch`: runs every enabled review plugin's reviewers in parallel; never creates a PR |
@@ -54,3 +65,7 @@ creation, and the Copilot review loop.
   `standards/pull-requests.md`.
 - PRs you create yourself outside Claude (GitHub web UI, the GitHub CLI in
   your own terminal) are not covered by the hook.
+- In Antigravity: there are no child sessions or `EnterWorktree`, so the
+  current session implements the issue in a worktree created with
+  `git worktree add` under `.claude/worktrees/`, and `/review-branch` runs
+  each `agents/*-reviewer.md` file in a generic subagent.
