@@ -21,7 +21,7 @@ creation, and the Copilot review loop.
 | `skills/copilot-review-loop/` | `/pr-workflow:copilot-review-loop`: addresses Copilot's PR review round after round until it has no new comments |
 | `agents/scope-reviewer.md` | Reviewer (Sonnet): the diff must serve the branch's one leaf issue |
 | `standards/pull-requests.md` | The pull request rules |
-| `hooks/` | Blocks PR creation by Claude until the current commit has passed `/review-branch` |
+| `hooks/` | Blocks PR creation by Claude Code or Antigravity until the current commit has passed `/review-branch`. `agy plugin install` translates the registration in `hooks.json` |
 | `summary.md` | Short version to import into `~/.claude/CLAUDE.md` |
 
 ## Use

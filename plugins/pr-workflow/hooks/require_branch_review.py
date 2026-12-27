@@ -1,4 +1,4 @@
-"""PreToolUse hook that blocks pull request creation until the current commit has passed the branch review.
+"""PreToolUse hook for Claude Code and Antigravity that blocks pull request creation until the current commit has passed the branch review.
 
 It is a guard rail against forgetting the review, not a security boundary: contrived commands are out of scope."""
 
@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from cli_tools import git as git_cli
 from cli_tools.command import CommandFailed
+from tool_call import ToolCall, read_tool_call
 
 _REVIEW_MARKER = "pr-workflow-reviewed"
 _COMMAND_START = r"(?:^|[;&|()`\n]|\{(?=\s))\s*(?:(?:then|do|else|elif|if|while|until|!)\s+)*"
@@ -25,7 +26,6 @@ _COMMENT = r"(?<![^\s;&|(])#[^\n]*"
 _LITERALS = re.compile("|".join([_HEREDOC, _COMMENT, _SINGLE_QUOTED, _DOUBLE_QUOTED, _ESCAPED_CHARACTER]), re.DOTALL | re.MULTILINE)
 _SUBSTITUTION = re.compile(r"(?<!\\)\$\(([^)]*)\)|`([^`]*)`")
 _LEADING_CD = re.compile(r"""\s*cd\s+(?:"(?P<double>[^"]*)"|'(?P<single>[^']*)'|(?P<bare>[^\s;&|"'$`()]+))\s*(?:&&|;)""")
-_BLOCKED_EXIT_CODE = 2
 
 _BLOCK_MESSAGE = """\
 Branch review required before creating a pull request.
@@ -36,18 +36,17 @@ records the reviewed commit, which unblocks PR creation."""
 
 
 def main() -> None:
-    event = json.load(sys.stdin)
-    if _is_pr_creation(event) and not _is_reviewed(_effective_working_directory(event)):
-        _block()
+    call = read_tool_call(json.load(sys.stdin))
+    if _is_pr_creation(call) and _is_unreviewed(_effective_working_directory(call)):
+        call.refuse(_BLOCK_MESSAGE)
 
 
-def _is_pr_creation(event: dict) -> bool:
-    return _is_gh_pr_create(event) or _is_mcp_pr_create(event)
+def _is_pr_creation(call: ToolCall) -> bool:
+    return _is_gh_pr_create(call.shell_command) or "create_pull_request" in call.mcp_tool
 
 
-def _is_gh_pr_create(event: dict) -> bool:
-    command = event.get("tool_input", {}).get("command", "")
-    return event.get("tool_name") == "Bash" and bool(_GH_PR_CREATE.search(_executable_text(command)))
+def _is_gh_pr_create(command: str) -> bool:
+    return bool(_GH_PR_CREATE.search(_executable_text(command)))
 
 
 def _executable_text(command: str) -> str:
@@ -76,19 +75,12 @@ def _substitutions_as_commands(text: str) -> str:
     return "".join(f";{command};" for command in commands)
 
 
-def _is_mcp_pr_create(event: dict) -> bool:
-    tool_name = event.get("tool_name", "")
-    return tool_name.startswith("mcp__") and "create_pull_request" in tool_name
-
-
-def _effective_working_directory(event: dict) -> str:
-    session_directory = event.get("cwd", ".")
-    command = event.get("tool_input", {}).get("command", "")
-    target = _leading_cd_target(command)
+def _effective_working_directory(call: ToolCall) -> str:
+    target = _leading_cd_target(call.shell_command)
     if target is None:
-        return session_directory
-    target_directory = os.path.join(session_directory, os.path.expandvars(os.path.expanduser(target)))
-    return target_directory if os.path.isdir(target_directory) else session_directory
+        return call.working_directory
+    target_directory = os.path.join(call.working_directory, os.path.expandvars(os.path.expanduser(target)))
+    return target_directory if os.path.isdir(target_directory) else call.working_directory
 
 
 def _leading_cd_target(command: str) -> str | None:
@@ -98,11 +90,9 @@ def _leading_cd_target(command: str) -> str | None:
     return match["double"] or match["single"] or match["bare"] or None
 
 
-def _is_reviewed(repo_dir: str) -> bool:
+def _is_unreviewed(repo_dir: str) -> bool:
     head = _git(repo_dir, "rev-parse", "HEAD")
-    if head is None:
-        return True
-    return _read_reviewed_commit(repo_dir) == head
+    return head is not None and _read_reviewed_commit(repo_dir) != head
 
 
 def _git(repo_dir: str, *args: str) -> str | None:
@@ -119,11 +109,6 @@ def _read_reviewed_commit(repo_dir: str) -> str | None:
             return marker.read().strip()
     except (OSError, TypeError):
         return None
-
-
-def _block() -> None:
-    print(_BLOCK_MESSAGE, file=sys.stderr)
-    sys.exit(_BLOCKED_EXIT_CODE)
 
 
 if __name__ == "__main__":
