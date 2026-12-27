@@ -48,27 +48,48 @@ and describing that project's tools in `.claude/operational.md` (metrics
 library and naming, logging library and required fields, resilience library
 and default policies).
 
-In Antigravity, install each plugin from the local checkout with
+In Antigravity, stage the plugins into `dist/` with `just build-antigravity`
+(or `python3 antigravity/build.py`) and install the global plugins with
 `agy plugin install`:
 
 ```bash
-agy plugin install ~/work/agent-plugins/plugins/coding-standards
-agy plugin install ~/work/agent-plugins/plugins/pr-workflow
-agy plugin install ~/work/agent-plugins/plugins/operational-readiness
-agy plugin install ~/work/agent-plugins/plugins/spring-boot
+just build-antigravity
+agy plugin install dist/coding-standards
+agy plugin install dist/pr-workflow
 ```
 
-`agy plugin install` copies each plugin into `~/.gemini/config/plugins/`, so
-run it again after updating the checkout. Toggle a per-project plugin with
-`agy plugin enable <name>` or `agy plugin disable <name>`.
+`just build-antigravity --install` installs every plugin globally, and
+`just validate` stages and checks every plugin with
+`agy plugin validate --strict`. `agy plugin install` copies each plugin into
+`~/.gemini/config/plugins/`, so rebuild and reinstall after updating the
+checkout. Each plugin bundles `rules/AGENTS.md`, which Antigravity loads and
+unloads with the plugin.
 
-To load the summaries in every Antigravity session, include them in
-`~/.gemini/AGENTS.md` (or `~/.gemini/GEMINI.md`) using `@[label](path)`:
+To enable per-project plugins in an Antigravity repository without
+installing them globally, stage the plugins inside the repository and list the
+ones that apply in `.agents/plugins.json`:
 
-```markdown
-@[coding-standards](~/work/agent-plugins/plugins/coding-standards/summary.md)
-@[pr-workflow](~/work/agent-plugins/plugins/pr-workflow/summary.md)
+```bash
+python3 ~/work/agent-plugins/antigravity/build.py --source ~/work/agent-plugins/plugins --output .agents/agent-plugins
 ```
+
+```json
+{
+  "entries": [
+    {
+      "path": ".agents/agent-plugins",
+      "include_only": [
+        "operational-readiness",
+        "spring-boot"
+      ]
+    }
+  ]
+}
+```
+
+Antigravity loads `.agents/plugins.json` entries only from inside the
+workspace or its repository root (absolute paths, `../`, and symlinks outside
+the workspace are skipped).
 
 ## How reviews work
 
@@ -97,7 +118,8 @@ Edit the plugin's `standards/` files, bump its `version` in
 `.claude-plugin/plugin.json`, then run `/plugin marketplace update personal`.
 Rules that reviews keep flagging should become lint or ast-grep checks in the
 project template instead.
-In Antigravity, rerun `agy plugin install <path>` for the updated plugin.
+In Antigravity, rerun `just build-antigravity` and reinstall the updated
+plugin from `dist/` (or re-stage it in projects using `.agents/plugins.json`).
 
 ## Tests and evals
 

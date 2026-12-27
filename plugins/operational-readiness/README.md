@@ -10,16 +10,27 @@ join `/pr-workflow:review-branch` automatically.
 /plugin install operational-readiness@personal
 ```
 
-In Antigravity (copies the plugin into `~/.gemini/config/plugins/`, so rerun
-after updating; reviewers run as generic subagents under
-`/pr-workflow:review-branch`):
+In Antigravity, stage the plugins into the project and enable
+`operational-readiness` in `.agents/plugins.json`:
 
 ```bash
-agy plugin install ~/work/agent-plugins/plugins/operational-readiness
+python3 ~/work/agent-plugins/antigravity/build.py --source ~/work/agent-plugins/plugins --output .agents/agent-plugins
+```
+
+```json
+{
+  "entries": [
+    {
+      "path": ".agents/agent-plugins",
+      "include_only": ["operational-readiness"]
+    }
+  ]
+}
 ```
 
 | Path | Purpose |
 |---|---|
+| `rules/AGENTS.md` | Triggers the `operational-readiness` skill when the plugin is enabled in Antigravity |
 | `skills/operational-readiness/standards/general.md` | The rules: metrics (OM), logging (OL), resilience (OR), tracing (OT), feature gating (OF) |
 | `skills/operational-readiness/SKILL.md` | Loads the rules before Claude writes service code |
 | `agents/metrics-reviewer.md` | Metrics added, updated and removed with behavior; label cardinality; naming |
