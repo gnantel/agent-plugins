@@ -10,16 +10,15 @@ narrow style reviewers that join `/pr-workflow:review-branch`.
 /plugin install coding-standards@personal
 ```
 
-In Antigravity (copies the plugin into `~/.gemini/config/plugins/`, so rerun
-after updating):
+In Antigravity, build the staged plugins (`just build-antigravity` from the
+repository root) and install from `dist/` (`agy plugin install` copies the
+plugin into `~/.gemini/config/plugins/`, so rebuild and reinstall after
+updating):
 
 ```bash
-agy plugin install ~/work/agent-plugins/plugins/coding-standards
+just build-antigravity
+agy plugin install dist/coding-standards
 ```
-
-For every Antigravity session, include `summary.md` in `~/.gemini/AGENTS.md`
-(or `~/.gemini/GEMINI.md`):
-`@[coding-standards](~/work/agent-plugins/plugins/coding-standards/summary.md)`.
 
 | Path | Purpose |
 |---|---|
@@ -27,6 +26,7 @@ For every Antigravity session, include `summary.md` in `~/.gemini/AGENTS.md`
 | `skills/coding-standards/SKILL.md` | Loads the standards before Claude writes code |
 | `agents/*-reviewer.md` | Style reviewers (Sonnet), each checking a narrow set of rule IDs |
 | `clone_detection/` | Finds the copy-pasted code a change introduces, with [jscpd](https://github.com/kucherenko/jscpd) |
+| `rules/AGENTS.md` | Summary rules loaded automatically by Antigravity |
 | `summary.md` | Short version to import into `~/.claude/CLAUDE.md` |
 
 ## Reviewers

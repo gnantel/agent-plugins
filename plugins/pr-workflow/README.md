@@ -11,16 +11,15 @@ creation, and the Copilot review loop.
 /plugin install pr-workflow@personal
 ```
 
-In Antigravity (copies the plugin into `~/.gemini/config/plugins/`, so rerun
-after updating):
+In Antigravity, build the staged plugins (`just build-antigravity` from the
+repository root) and install from `dist/` (`agy plugin install` copies the
+plugin into `~/.gemini/config/plugins/`, so rebuild and reinstall after
+updating):
 
 ```bash
-agy plugin install ~/work/agent-plugins/plugins/pr-workflow
+just build-antigravity
+agy plugin install dist/pr-workflow
 ```
-
-For every Antigravity session, include `summary.md` in `~/.gemini/AGENTS.md`
-(or `~/.gemini/GEMINI.md`):
-`@[pr-workflow](~/work/agent-plugins/plugins/pr-workflow/summary.md)`.
 
 | Path | Purpose |
 |---|---|
@@ -32,7 +31,8 @@ For every Antigravity session, include `summary.md` in `~/.gemini/AGENTS.md`
 | `skills/copilot-review-loop/` | `/pr-workflow:copilot-review-loop`: addresses Copilot's PR review round after round until it has no new comments |
 | `agents/scope-reviewer.md` | Reviewer (Sonnet): the diff must serve the branch's one leaf issue |
 | `standards/pull-requests.md` | The pull request rules |
-| `hooks/` | Blocks PR creation by Claude Code or Antigravity until the current commit has passed `/review-branch`. `agy plugin install` translates the registration in `hooks.json` |
+| `hooks/` | Blocks PR creation by Claude Code or Antigravity until the current commit has passed `/review-branch`. `antigravity/build.py` generates the root `hooks.json` registration |
+| `rules/AGENTS.md` | Summary rules loaded automatically by Antigravity |
 | `summary.md` | Short version to import into `~/.claude/CLAUDE.md` |
 
 ## Use
