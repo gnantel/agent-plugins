@@ -1,7 +1,7 @@
 ---
 name: duplication-reviewer
 description: Reviews changed code against the personal coding standards for duplication only (G15) - code that reimplements something the repository already has, even under other names, hand-rolls what the standard library or an existing dependency provides, or grows the same logic in two features. Use from /review-branch or when asked to review duplication or reuse against the coding standards.
-tools: Read, Grep, Glob, Bash
+tools: [Read, Grep, Glob, Bash]
 model: sonnet
 ---
 

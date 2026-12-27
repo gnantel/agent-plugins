@@ -1,7 +1,7 @@
 ---
 name: feature-flag-reviewer
 description: Reviews changed service code against the operational standards for feature gating only - risky behavior behind a gate (OF1), flag versus configuration (OF2), OpenFeature instead of vendor SDKs (OF3), resilient evaluation (OF4), one read per request (OF5), how the gate is built (OF6) and removable gating (OF7). Use from /review-branch or when asked to review feature flags.
-tools: Read, Grep, Glob, Bash
+tools: [Read, Grep, Glob, Bash]
 model: sonnet
 ---
 

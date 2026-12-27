@@ -1,7 +1,7 @@
 ---
 name: organization-reviewer
 description: Reviews changed code against the personal coding standards for code organization only - feature-based grouping instead of layers, code living in the feature it serves, no utils/common grab bags, small feature surfaces (G10), narrowest visibility by default (G14) and static methods without instance state (G19). Use from /review-branch or when asked to review code organization against the coding standards.
-tools: Read, Grep, Glob, Bash
+tools: [Read, Grep, Glob, Bash]
 model: sonnet
 ---
 

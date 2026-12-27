@@ -1,7 +1,7 @@
 ---
 name: structure-reviewer
 description: Reviews changed code against the personal coding standards for structure only - orchestrator methods (G2), function length (G3), file length (G4), compound predicates (G7), negation operators (G17), top-down call order (G13), constructor field order (G18) and nesting depth (G16). Use from /review-branch or when asked to review code structure against the coding standards.
-tools: Read, Grep, Glob, Bash
+tools: [Read, Grep, Glob, Bash]
 model: sonnet
 ---
 

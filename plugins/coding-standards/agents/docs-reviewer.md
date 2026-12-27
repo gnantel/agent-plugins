@@ -1,7 +1,7 @@
 ---
 name: docs-reviewer
 description: Reviews changed docs against the personal coding standards for documentation only (G12) - READMEs and other Markdown docs, and the description fields of manifests and skills, that restate the code, read like a changelog, or hard-code versions or counts that go stale. Use from /review-branch or when asked to review docs or a README against the coding standards.
-tools: Read, Grep, Glob, Bash
+tools: [Read, Grep, Glob, Bash]
 model: sonnet
 ---
 

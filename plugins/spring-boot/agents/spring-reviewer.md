@@ -1,7 +1,7 @@
 ---
 name: spring-reviewer
 description: Reviews changed Spring Boot code against the user's Spring conventions only - one Configuration per package (SB1), plain beans wired by @Bean (SB2), Settings records (SB3) with YAML defaults (SB4), constructor injection (SB5), package-private visibility (SB6) and Spring imports kept out of domain code (SB7). Use from /review-branch or when asked to review Spring Boot code.
-tools: Read, Grep, Glob, Bash
+tools: [Read, Grep, Glob, Bash]
 model: sonnet
 ---
 
