@@ -6,6 +6,9 @@ argument-hint: "[pr-number]"
 
 # Copilot Review Loop
 
+If `${CLAUDE_SKILL_DIR}` arrives unexpanded (as in Antigravity), replace it
+with the folder containing this `SKILL.md`.
+
 Script: `python3 ${CLAUDE_SKILL_DIR}/scripts/copilot_review.py <command>`. It
 prints JSON. PR argument: `$ARGUMENTS`, or the current branch's PR if empty.
 

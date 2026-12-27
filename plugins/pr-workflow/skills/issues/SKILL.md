@@ -5,6 +5,9 @@ description: Issue-first work - every change starts from a leaf GitHub issue wri
 
 # Issues
 
+If `${CLAUDE_SKILL_DIR}` arrives unexpanded (as in Antigravity), replace it
+with the folder containing this `SKILL.md`.
+
 Helper: `python3 ${CLAUDE_SKILL_DIR}/scripts/issues.py <command>` (prints JSON,
 needs gh 2.104 or later for sub-issues):
 

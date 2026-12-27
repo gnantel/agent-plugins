@@ -12,6 +12,10 @@ never creates one: that is the `submit-pr` skill's job.
 
 Arguments: `$ARGUMENTS`
 
+If `${CLAUDE_PLUGIN_ROOT}` arrives unexpanded (as in Antigravity), replace it
+with the plugin folder containing `skills/` and `standards/` (the grandparent
+of this skill's folder).
+
 ## 1. Work out what changed
 
 - Base: the first argument if one is given. Otherwise, if the branch has a
