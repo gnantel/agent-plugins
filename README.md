@@ -1,6 +1,6 @@
-# claude-plugins
+# agent-plugins
 
-My personal Claude Code plugin marketplace (`personal`).
+My personal agent plugin marketplace (`personal`).
 
 | Plugin | What it does | Enable |
 |---|---|---|
@@ -14,7 +14,7 @@ My personal Claude Code plugin marketplace (`personal`).
 In Claude Code, from GitHub:
 
 ```
-/plugin marketplace add gnantel/claude-plugins
+/plugin marketplace add gnantel/agent-plugins
 /plugin install coding-standards@personal
 /plugin install pr-workflow@personal
 ```
@@ -22,14 +22,14 @@ In Claude Code, from GitHub:
 or from the local checkout, which is handier while editing the rules:
 
 ```
-/plugin marketplace add ~/work/claude-plugins
+/plugin marketplace add ~/work/agent-plugins
 ```
 
 Add the summaries to `~/.claude/CLAUDE.md`:
 
 ```
-@~/work/claude-plugins/plugins/coding-standards/summary.md
-@~/work/claude-plugins/plugins/pr-workflow/summary.md
+@~/work/agent-plugins/plugins/coding-standards/summary.md
+@~/work/agent-plugins/plugins/pr-workflow/summary.md
 ```
 
 Enable the per-project plugins (only the ones that apply) by adding to its
@@ -52,10 +52,10 @@ In Antigravity, install each plugin from the local checkout with
 `agy plugin install`:
 
 ```bash
-agy plugin install ~/work/claude-plugins/plugins/coding-standards
-agy plugin install ~/work/claude-plugins/plugins/pr-workflow
-agy plugin install ~/work/claude-plugins/plugins/operational-readiness
-agy plugin install ~/work/claude-plugins/plugins/spring-boot
+agy plugin install ~/work/agent-plugins/plugins/coding-standards
+agy plugin install ~/work/agent-plugins/plugins/pr-workflow
+agy plugin install ~/work/agent-plugins/plugins/operational-readiness
+agy plugin install ~/work/agent-plugins/plugins/spring-boot
 ```
 
 `agy plugin install` copies each plugin into `~/.gemini/config/plugins/`, so
@@ -66,8 +66,8 @@ To load the summaries in every Antigravity session, include them in
 `~/.gemini/AGENTS.md` (or `~/.gemini/GEMINI.md`) using `@[label](path)`:
 
 ```markdown
-@[coding-standards](~/work/claude-plugins/plugins/coding-standards/summary.md)
-@[pr-workflow](~/work/claude-plugins/plugins/pr-workflow/summary.md)
+@[coding-standards](~/work/agent-plugins/plugins/coding-standards/summary.md)
+@[pr-workflow](~/work/agent-plugins/plugins/pr-workflow/summary.md)
 ```
 
 ## How reviews work

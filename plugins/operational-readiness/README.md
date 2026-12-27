@@ -6,7 +6,7 @@ join `/pr-workflow:review-branch` automatically.
 ## Install
 
 ```
-/plugin marketplace add gnantel/claude-plugins
+/plugin marketplace add gnantel/agent-plugins
 /plugin install operational-readiness@personal
 ```
 
@@ -15,7 +15,7 @@ after updating; reviewers run as generic subagents under
 `/pr-workflow:review-branch`):
 
 ```bash
-agy plugin install ~/work/claude-plugins/plugins/operational-readiness
+agy plugin install ~/work/agent-plugins/plugins/operational-readiness
 ```
 
 | Path | Purpose |

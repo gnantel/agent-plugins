@@ -6,7 +6,7 @@ narrow style reviewers that join `/pr-workflow:review-branch`.
 ## Install
 
 ```
-/plugin marketplace add gnantel/claude-plugins
+/plugin marketplace add gnantel/agent-plugins
 /plugin install coding-standards@personal
 ```
 
@@ -14,12 +14,12 @@ In Antigravity (copies the plugin into `~/.gemini/config/plugins/`, so rerun
 after updating):
 
 ```bash
-agy plugin install ~/work/claude-plugins/plugins/coding-standards
+agy plugin install ~/work/agent-plugins/plugins/coding-standards
 ```
 
 For every Antigravity session, include `summary.md` in `~/.gemini/AGENTS.md`
 (or `~/.gemini/GEMINI.md`):
-`@[coding-standards](~/work/claude-plugins/plugins/coding-standards/summary.md)`.
+`@[coding-standards](~/work/agent-plugins/plugins/coding-standards/summary.md)`.
 
 | Path | Purpose |
 |---|---|
