@@ -7,7 +7,7 @@ creation, and the Copilot review loop.
 ## Install
 
 ```
-/plugin marketplace add gnantel/claude-plugins
+/plugin marketplace add gnantel/agent-plugins
 /plugin install pr-workflow@personal
 ```
 
@@ -15,12 +15,12 @@ In Antigravity (copies the plugin into `~/.gemini/config/plugins/`, so rerun
 after updating):
 
 ```bash
-agy plugin install ~/work/claude-plugins/plugins/pr-workflow
+agy plugin install ~/work/agent-plugins/plugins/pr-workflow
 ```
 
 For every Antigravity session, include `summary.md` in `~/.gemini/AGENTS.md`
 (or `~/.gemini/GEMINI.md`):
-`@[pr-workflow](~/work/claude-plugins/plugins/pr-workflow/summary.md)`.
+`@[pr-workflow](~/work/agent-plugins/plugins/pr-workflow/summary.md)`.
 
 | Path | Purpose |
 |---|---|

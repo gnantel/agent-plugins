@@ -6,7 +6,7 @@ reviewer joins `/pr-workflow:review-branch` automatically.
 ## Install
 
 ```
-/plugin marketplace add gnantel/claude-plugins
+/plugin marketplace add gnantel/agent-plugins
 /plugin install spring-boot@personal
 ```
 
@@ -15,7 +15,7 @@ after updating; reviewers run as generic subagents under
 `/pr-workflow:review-branch`):
 
 ```bash
-agy plugin install ~/work/claude-plugins/plugins/spring-boot
+agy plugin install ~/work/agent-plugins/plugins/spring-boot
 ```
 
 | Path | Purpose |
