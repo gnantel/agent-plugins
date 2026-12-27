@@ -50,6 +50,8 @@ needs gh 2.104 or later for sub-issues):
    local default branch that may be stale. When the change deliberately
    stacks on an open PR (rule PR3), cut from that PR's freshly fetched
    branch (`origin/<parent-branch>`) instead.
+   Without `EnterWorktree` (as in Antigravity), follow PR2's worktree rule
+   in `standards/pull-requests.md`.
 5. If the session is already in a worktree, run `git fetch origin` (then
    `pr-workflow:cleanup`) and check
    that the branch contains its base, `origin/<default>` or the parent
