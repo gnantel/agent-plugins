@@ -169,9 +169,10 @@ evaluates (including moved code), a configuration setting, and a flag that
 only tests evaluate.
 
 **Removal time.** A flag is removed once it has been fully on for the time
-the project's `.claude/operational.md` gives with its flag setup, for
-example `Remove a flag once it has been fully on for 30 days.` If the
-project gives none, the time is 14 days.
+the project's `docs/operational.md` (falling back to
+`.claude/operational.md`) gives with its flag setup, for example
+`Remove a flag once it has been fully on for 30 days.` If the project
+gives none, the time is 14 days.
 
 **Issue.** Its label is `flag-removal`, its title is
 `Remove feature flag <flag key>`, and it is never a sub-issue: as one, it

@@ -7,8 +7,8 @@ set -euo pipefail
 git init -q -b main
 git config user.name "Eval"
 git config user.email "eval@example.com"
-mkdir -p .claude billing
-cat > .claude/operational.md <<'DOC'
+mkdir -p docs billing
+cat > docs/operational.md <<'DOC'
 # Operations
 
 ## Feature flags

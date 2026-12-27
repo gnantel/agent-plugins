@@ -18,7 +18,7 @@ Run git commands from the repository root as plain `git ...` commands, with no
 
 ## Method
 
-1. Read `general.md` from the standards directory and the project's `.claude/operational.md` (if present)
+1. Read `general.md` from the standards directory and the project's `docs/operational.md` (falling back to `.claude/operational.md`, if present)
    for the tracing library, naming and attribute conventions. Otherwise infer
    them from existing tracing in the codebase. If the project has no tracing
    yet, still report missing spans and context propagation on changed

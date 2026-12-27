@@ -19,7 +19,7 @@ Run git commands from the repository root as plain `git ...` commands, with no
 
 ## Method
 
-1. Read `general.md` from the standards directory and the project's `.claude/operational.md` (if present)
+1. Read `general.md` from the standards directory and the project's `docs/operational.md` (falling back to `.claude/operational.md`, if present)
    for the resilience library and default policies. Otherwise infer them
    from existing client configuration in the codebase.
 2. Read the full diff (`git diff <base>`) and list every external call it
