@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from hook_repository import HOOK, git, record_review
+from hook_repository import HOOK, assert_names_skills, git, record_review
 
 HOOK_REGISTRATION = HOOK.with_name("hooks.json")
 CREATE_PR = "gh pr create --title T"
@@ -18,7 +18,7 @@ def test_pr_creation_is_denied_without_a_review(repository: Path) -> None:
     result = run_hook_for_command(CREATE_PR, repository)
     decision = json.loads(result.stdout)
     assert (result.returncode, decision["decision"], result.stderr) == (0, "deny", "")
-    assert "pr-workflow:review-branch" in decision["reason"]
+    assert_names_skills(decision["reason"])
 
 
 def test_a_reviewed_commit_gets_no_output_so_permission_prompts_still_apply(repository: Path) -> None:

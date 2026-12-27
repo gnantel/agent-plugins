@@ -5,7 +5,7 @@ The issue is the spec and its Done when is the bar. Lines marked `<<FILL: ...>>`
 COMMON RULES
 - You are the child session for this issue: implement it yourself and start no further child session. You own your PR until it merges, including the user's review comments.
 - Read issue #{number} in full, including its comments: they hold scope decisions (`gh issue view {number} --comments`).
-- Run `git fetch origin` first, then `pr-workflow:cleanup`, and base your branch on the latest `origin/<default>` in your own worktree (a native worktree, or `.claude/worktrees/<issue-id>-<description>` entered with `EnterWorktree` if you started on the main checkout; never `cd` into a worktree elsewhere when `EnterWorktree` is available).
+- Run `git fetch origin` first, then `cleanup` (`pr-workflow:cleanup` in Claude Code), and base your branch on the latest `origin/<default>` in your own worktree (a native worktree, or `.claude/worktrees/<issue-id>-<description>` entered with `EnterWorktree` if you started on the main checkout; never `cd` into a worktree elsewhere when `EnterWorktree` is available).
 - Without a native worktree or `EnterWorktree` (such as an Antigravity session started on the main checkout), follow PR2's worktree rule in `standards/pull-requests.md` (create it with `git worktree add`, edit files only inside it, and run every command there).
 - Load the `coding-standards` skill before writing code.
 - One PR, closing #{number} only. Anything out of scope becomes a new issue (use the `issues` skill), never part of this branch.
@@ -13,7 +13,7 @@ COMMON RULES
 - Keep exactly one commit on the branch: amend every later fix into it with `git commit --amend`, including `review-branch` fixes, and update the message when a fix changes what the commit does. If you end up with several, squash them into one curated commit before the review is recorded.
 - Compare the added lines with the estimate in the issue's `## Size` section before opening the PR (PR2). If you are well past it, stop and propose a split to the user instead of opening the PR.
 - Verify Done when for real, not by reading the code.
-- Ship with `pr-workflow:submit-pr`: local review, PR with `Closes #{number}`, Copilot loop, re-review, conflict check and rebase. Report whether Copilot reviewed the final head and how many threads are open.
+- Ship with `submit-pr` (`pr-workflow:submit-pr` in Claude Code): local review, PR with `Closes #{number}`, Copilot loop, re-review, conflict check and rebase. Report whether Copilot reviewed the final head and how many threads are open.
 - Record the review only with `review-branch` step 7, once its conditions hold: run its command, which writes the review marker, on its own, before the command that creates the PR. Never write the marker any other way. Never merge.
 - Ask the user only when a decision is genuinely theirs.
 

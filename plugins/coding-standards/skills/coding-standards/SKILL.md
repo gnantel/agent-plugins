@@ -69,4 +69,4 @@ The ones most often missed:
     `Manager`, `Helper` or a bare `Utils`. Exceptions are in `general.md`.
 
 When you finish a change, check your own diff against these rules before
-reporting it done. For a full review, the user runs `/pr-workflow:review-branch`.
+reporting it done. For a full review, the user runs `/review-branch` (`/pr-workflow:review-branch` in Claude Code).

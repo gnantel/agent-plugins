@@ -29,10 +29,11 @@ _LEADING_CD = re.compile(r"""\s*cd\s+(?:"(?P<double>[^"]*)"|'(?P<single>[^']*)'|
 
 _BLOCK_MESSAGE = """\
 Branch review required before creating a pull request.
-Run the pr-workflow:review-branch skill on this branch first (or
-pr-workflow:submit-pr, which runs it and then creates the PR). Resolve the
-findings (or get the user's decision on them) and commit. The review
-records the reviewed commit, which unblocks PR creation."""
+Run the review-branch skill (pr-workflow:review-branch in Claude Code) on
+this branch first (or submit-pr / pr-workflow:submit-pr, which runs it and
+then creates the PR). Resolve the findings (or get the user's decision on
+them) and commit. The review records the reviewed commit, which unblocks PR
+creation."""
 
 
 def main() -> None:
