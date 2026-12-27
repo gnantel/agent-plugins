@@ -80,6 +80,12 @@ Spring repository.
   not. Review judges the change against it.
 - **Branch from the freshly fetched `origin/<default>`**, in its own
   worktree, named `<issue-id>-<description>` (`6-issue-linked-prs`).
+  Keep the worktree at `.claude/worktrees/<issue-id>-<description>` in every
+  tool, so `cleanup` and people find them in one place. Without
+  `EnterWorktree` (as in Antigravity), create it with `git worktree add`,
+  edit files only inside it, and run every command in it through the
+  command's working directory or a leading `cd <worktree> &&`; the
+  branch-review hook follows both.
 - **The description of the PR includes `Closes #<n>`** for its one leaf
   issue. The rest of the description is PR10's.
 
@@ -263,6 +269,8 @@ work as a session of its own.
   available; the desktop app's `start_session` is one). Then the current
   session implements the issue in a worktree entered with `EnterWorktree`,
   and says so.
+  Without `EnterWorktree` (as in Antigravity), follow PR2's worktree
+  rule.
 - **After a merge,** the planning session archives the finished child
   sessions without asking, in the same turn, whether the user reports the
   merge or it notices one. Archive is a capability, such as the desktop
