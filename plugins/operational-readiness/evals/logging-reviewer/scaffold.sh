@@ -6,9 +6,8 @@ set -euo pipefail
 git init -q -b main
 git config user.name "Eval"
 git config user.email "eval@example.com"
-# Uses the .claude/operational.md fallback path.
-mkdir -p .claude orders
-cat > .claude/operational.md <<'EOF'
+mkdir -p docs orders
+cat > docs/operational.md <<'EOF'
 # Operational conventions
 
 - Metrics: prometheus_client, Prometheus naming (`snake_case`, `_total` for counters, `_seconds` for durations).

@@ -10,13 +10,12 @@ The rules are in the `standards/` directory next to this file:
 - `standards/general.md`: principles and rule IDs (OM metrics, OL logging,
   OR resilience, OT tracing, OF feature gating).
 
-Each project names its own tools in `docs/operational.md` (falling back to
-`.claude/operational.md` if absent) at the repository root: metrics library
-and naming scheme, logging library and required fields, resilience library
-and default policies, tracing library and attribute conventions,
-feature-flag wrapper and naming. Read it before writing code. If it is
-missing, follow the conventions already in the codebase and tell the user
-the file would make reviews more precise.
+Each project names its own tools in `docs/operational.md` at the
+repository root: metrics library and naming scheme, logging library and
+required fields, resilience library and default policies, tracing library and
+attribute conventions, feature-flag wrapper and naming. Read it before
+writing code. If it is missing, follow the conventions already in the
+codebase and tell the user the file would make reviews more precise.
 
 The ones most often missed:
 

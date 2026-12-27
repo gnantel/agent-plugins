@@ -1,10 +1,9 @@
 # Operational Standards
 
 Applies to services and other long-running code. Each project's
-`docs/operational.md` (falling back to `.claude/operational.md` if absent)
-names the concrete tools and conventions (metrics library and naming,
-logging library and required fields, resilience library and default
-policies, feature-flag setup). Where it is silent, follow the codebase's
+`docs/operational.md` names the concrete tools and conventions (metrics
+library and naming, logging library and required fields, resilience library
+and default policies, feature-flag setup). Where it is silent, follow the codebase's
 existing patterns. Each rule has an ID so reviews can cite it.
 
 > Draft: seeded from the first checks listed (metrics, logging, retries and
