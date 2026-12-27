@@ -8,22 +8,10 @@ from pathlib import Path
 
 import pytest
 
-HOOK = Path(__file__).parents[3] / "plugins" / "pr-workflow" / "hooks" / "require_branch_review.py"
+from hook_repository import HOOK, git, record_review
+
 BLOCKED = 2
 ALLOWED = 0
-
-
-@pytest.fixture
-def repository(tmp_path: Path) -> Path:
-    git(tmp_path, "init", "-q", "-b", "main")
-    git(tmp_path, "commit", "-q", "--allow-empty", "-m", "Initial commit")
-    return tmp_path
-
-
-def git(directory: Path, *arguments: str) -> str:
-    identity = ["-c", "user.name=Test", "-c", "user.email=test@example.com"]
-    return subprocess.run(["git", "-C", str(directory), *identity, *arguments],
-                          capture_output=True, text=True, check=True).stdout.strip()
 
 
 def run_hook(tool_name: str, tool_input: dict, cwd: Path) -> int:
@@ -34,11 +22,6 @@ def run_hook(tool_name: str, tool_input: dict, cwd: Path) -> int:
 
 def create_pr(cwd: Path) -> int:
     return run_hook("Bash", {"command": "gh pr create --title 'T' --body-file /tmp/body.md"}, cwd)
-
-
-def record_review(directory: Path) -> None:
-    marker = git(directory, "rev-parse", "--path-format=absolute", "--git-path", "pr-workflow-reviewed")
-    Path(marker).write_text(git(directory, "rev-parse", "HEAD") + "\n")
 
 
 def test_unrelated_commands_are_allowed(repository: Path) -> None:
@@ -150,13 +133,6 @@ def test_each_worktree_needs_its_own_review(repository: Path, tmp_path_factory: 
     git(repository, "worktree", "add", "-q", "-b", "other", str(other_worktree))
     record_review(repository)
     assert create_pr(other_worktree) == BLOCKED
-
-
-@pytest.fixture
-def issue_worktree(repository: Path, tmp_path_factory: pytest.TempPathFactory) -> Path:
-    path = tmp_path_factory.mktemp("worktrees") / "issue"
-    git(repository, "worktree", "add", "-q", "-b", "issue", str(path))
-    return path
 
 
 @pytest.mark.parametrize("separator", ["&&", ";"])
