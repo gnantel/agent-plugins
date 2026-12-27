@@ -17,6 +17,7 @@ creation, and the Copilot review loop.
 | `skills/submit-pr/SKILL.md` | `/pr-workflow:submit-pr`: review, create the PR, Copilot loop, re-review of the loop's commits, a removal issue for each new feature flag, then report it ready for human review |
 | `skills/issues/` | Issue-first work: find or create the change's leaf issue, split work into sub-issues, brief child sessions, with a helper script |
 | `skills/cleanup/` | `/pr-workflow:cleanup [--dry-run]`: fast-forwards the local default branch when that is safe, removes local branches whose PR merged and their clean worktrees; keeps and explains everything else |
+| `skills/repo-settings/` | `/pr-workflow:repo-settings [owner/name]`: for a new repository or a settings audit, lists where a GitHub repository's merge options, default-branch ruleset and required CI checks differ from the standard set, then applies them after the user agrees |
 | `skills/copilot-review-loop/` | `/pr-workflow:copilot-review-loop`: addresses Copilot's PR review round after round until it has no new comments |
 | `agents/scope-reviewer.md` | Reviewer (Sonnet): the diff must serve the branch's one leaf issue |
 | `standards/pull-requests.md` | The pull request rules |

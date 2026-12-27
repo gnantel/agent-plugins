@@ -36,3 +36,12 @@ def graphql(query: str, **variables) -> dict:
 
 def paginate(path: str) -> list[dict]:
     return [item for page in read_json("api", "--paginate", "--slurp", path) for item in page]
+
+
+def send_json(method: str, path: str, payload: dict) -> None:
+    run_command("gh", ("api", "-X", method, path, "--input", "-"), summary_words=_SUMMARY_WORDS,
+                stdin=json.dumps(payload))
+
+
+def current_repository() -> str:
+    return read("repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner")

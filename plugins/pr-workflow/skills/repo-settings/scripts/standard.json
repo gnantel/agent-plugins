@@ -1,0 +1,30 @@
+{
+  "repository": {
+    "delete_branch_on_merge": true,
+    "allow_squash_merge": true,
+    "allow_rebase_merge": true,
+    "allow_merge_commit": false,
+    "squash_merge_commit_title": "PR_TITLE",
+    "squash_merge_commit_message": "PR_BODY"
+  },
+  "ruleset": {
+    "name": "main",
+    "enforcement": "active",
+    "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+    "bypass_actors": [],
+    "rules": {
+      "deletion": {},
+      "non_fast_forward": {},
+      "required_linear_history": {},
+      "pull_request": {
+        "required_approving_review_count": 0,
+        "dismiss_stale_reviews_on_push": true,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_review_thread_resolution": true,
+        "allowed_merge_methods": ["squash", "rebase"]
+      },
+      "copilot_code_review": {"review_on_push": true, "review_draft_pull_requests": true}
+    }
+  }
+}
