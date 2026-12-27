@@ -44,7 +44,7 @@ Enable the per-project plugins (only the ones that apply) by adding to its
 }
 ```
 
-and describing that project's tools in `.claude/operational.md` (metrics
+and describing that project's tools in `docs/operational.md` (metrics
 library and naming, logging library and required fields, resilience library
 and default policies).
 

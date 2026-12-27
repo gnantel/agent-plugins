@@ -170,7 +170,7 @@ PR7 of `${CLAUDE_PLUGIN_ROOT}/standards/pull-requests.md`: read it first.
    doesn't count its parent's flags. For each flag key the diff newly
    evaluates, search the merge base (`git grep -F <key> <merge-base>`) and
    keep the keys PR7 says the branch adds. The project's
-   `.claude/operational.md`, if present, names its flag wrapper. If there
+   `docs/operational.md`, if present, names its flag wrapper. If there
    are none, create no issue or label, say in the report that the branch
    adds no flag, and skip the rest of this stage.
 2. **Reuse what exists**, so a repeated run files nothing twice:

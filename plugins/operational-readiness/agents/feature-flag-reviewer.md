@@ -18,7 +18,7 @@ Run git commands from the repository root as plain `git ...` commands, with no
 
 ## Method
 
-1. Read `general.md` from the standards directory and the project's `.claude/operational.md` (if present)
+1. Read `general.md` from the standards directory and the project's `docs/operational.md` (if present)
    for the flag wrapper, provider and naming scheme. Otherwise infer them
    from existing flag usage in the codebase. Follow the project's setup; do
    not choose a provider or invent a wrapper. If the project has no flags

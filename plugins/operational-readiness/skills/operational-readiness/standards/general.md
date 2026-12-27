@@ -1,10 +1,10 @@
 # Operational Standards
 
 Applies to services and other long-running code. Each project's
-`.claude/operational.md` names the concrete tools and conventions (metrics
+`docs/operational.md` names the concrete tools and conventions (metrics
 library and naming, logging library and required fields, resilience library
-and default policies, feature-flag setup). Where it is silent, follow the codebase's existing
-patterns. Each rule has an ID so reviews can cite it.
+and default policies, feature-flag setup). Where it is silent, follow the codebase's
+existing patterns. Each rule has an ID so reviews can cite it.
 
 > Draft: seeded from the first checks listed (metrics, logging, retries and
 > fallbacks). Extend and sharpen as review experience accumulates.
@@ -34,7 +34,7 @@ Never user IDs, request IDs, raw URLs, emails or free text.
 
 ### OM4. Follow the project's naming scheme
 
-Names, units and suffixes follow `.claude/operational.md` (for example
+Names, units and suffixes follow `docs/operational.md` (for example
 Prometheus conventions: `snake_case`, base units, `_total` for counters,
 `_seconds` for durations).
 
@@ -81,7 +81,7 @@ is handled, not at every layer it passes through.
 ### OL5. No secrets or personal data
 
 Never log credentials, tokens, full payment details or personal data beyond
-what `.claude/operational.md` allows.
+what `docs/operational.md` allows.
 
 ## Resilience (OR)
 

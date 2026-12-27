@@ -51,7 +51,7 @@ agy plugin install dist/pr-workflow
 - Flag removal: each new flag gets an issue labelled `flag-removal`, with
   fields automation can read, linked from the PR (rule PR7). How long a flag
   stays fully on before removal comes from the project's
-  `.claude/operational.md`, for example
+  `docs/operational.md`, for example
   `Remove a flag once it has been fully on for 30 days.`
 - The Copilot review loop (inside `submit-pr`, or run it yourself). It
   waits for Copilot's review, fixes relevant comments or replies with why

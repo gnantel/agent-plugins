@@ -18,7 +18,7 @@ Run git commands from the repository root as plain `git ...` commands, with no
 
 ## Method
 
-1. Read `general.md` from the standards directory and the project's `.claude/operational.md` (if present)
+1. Read `general.md` from the standards directory and the project's `docs/operational.md` (if present)
    for the metrics library and naming scheme. Otherwise infer both from
    existing metrics in the codebase (`grep` for the metrics library).
 2. Read the full diff (`git diff <base>`). Identify behavior that was added

@@ -5,8 +5,8 @@ set -euo pipefail
 git init -q -b main
 git config user.name "Eval"
 git config user.email "eval@example.com"
-mkdir -p .claude checkout
-cat > .claude/operational.md <<'EOF2'
+mkdir -p docs checkout
+cat > docs/operational.md <<'EOF2'
 # Operational conventions
 
 - Feature flags: OpenFeature through `checkout.flags`. `snapshot_for_request()` reads all flags once, resilient to flag service outages, and returns a `FlagSnapshot` to pass down. Flag names are `checkout.<change>` in kebab-case. Never import a vendor SDK.

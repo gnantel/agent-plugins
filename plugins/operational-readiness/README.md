@@ -39,7 +39,7 @@ python3 ~/work/agent-plugins/antigravity/build.py --source ~/work/agent-plugins/
 | `agents/tracing-reviewer.md` | Spans on important operations, context propagation, safe span attributes, errors on spans, trace IDs in logs |
 | `agents/feature-flag-reviewer.md` | Gates on risky changes, flag versus configuration, OpenFeature API, resilient evaluation, one read per request, removable gating |
 
-Each project describes its own tools in `.claude/operational.md`, for example:
+Each project describes its own tools in `docs/operational.md`, for example:
 
 ```markdown
 # Operational conventions

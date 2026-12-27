@@ -7,8 +7,8 @@ set -euo pipefail
 git init -q -b main
 git config user.name "Eval"
 git config user.email "eval@example.com"
-mkdir -p .claude shipping
-cat > .claude/operational.md <<'EOF2'
+mkdir -p docs shipping
+cat > docs/operational.md <<'EOF2'
 # Operational conventions
 
 - Metrics: prometheus_client, Prometheus naming (`snake_case`, `_total` for counters, `_seconds` for durations).
