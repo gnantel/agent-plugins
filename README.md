@@ -85,10 +85,11 @@ Adding a review plugin that follows this shape extends `/review-branch` with no
 other changes. When Claude creates a PR, the pr-workflow hook blocks
 it until the current commit has passed `/review-branch`.
 
-In Antigravity, there are no child sessions and plugin reviewers are not
-registered as agent types: the current session implements the issue in a
-worktree created with `git worktree add`, and `/review-branch` runs each
-`agents/<name>-reviewer.md` file in parallel in a generic subagent.
+In Antigravity, child sessions use the built-in `conversations` skill with
+native worktrees or worktrees created via `git worktree add` when starting
+on the main checkout. Plugin reviewers are not registered as agent types,
+so `/review-branch` runs each `agents/<name>-reviewer.md` file in parallel
+in a generic subagent.
 
 ## Changing rules
 
