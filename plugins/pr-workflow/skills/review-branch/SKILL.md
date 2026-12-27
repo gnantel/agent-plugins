@@ -67,6 +67,23 @@ in step 7.
 
 List the reviewers you found before launching them.
 
+When no agent type matches `<plugin>:<name>-reviewer` (as in Antigravity),
+look for `agents/*-reviewer.md` in every plugin folder beside this one (the
+parent directory of `${CLAUDE_PLUGIN_ROOT}`, including `pr-workflow` itself),
+for example `<plugins-dir>/*/agents/*-reviewer.md`. Apply the same rule as
+above: select every reviewer file found, except on a branch with no source
+or configuration change, where you select only `pr-workflow`'s
+`agents/scope-reviewer.md` and, if docs changed, every reviewer file whose
+frontmatter `description` says it reviews changed docs (such as
+`coding-standards`'s `agents/docs-reviewer.md`). Treat each file's
+`<plugin>/agents/<name>-reviewer.md` path as its reviewer name when listing
+what you found.
+
+If neither way finds a reviewer, stop and tell the user that no reviewers
+were found and where you looked. Do not review the changes yourself instead,
+and do not record a review in step 7: a review that did not run is never
+recorded.
+
 ## 3. Run the reviewers in parallel
 
 Launch every reviewer from step 2 **in one message**, so they run in
@@ -81,6 +98,24 @@ any file.
 When `pr-workflow:scope-reviewer` flags changes outside the issue, the
 fix is never to delete the work: after confirming with the user, open a new
 issue for it (rule PR3) and move it to its own branch and PR.
+
+When running reviewer files found in step 2 (because no
+`<plugin>:<name>-reviewer` agent type is available), start one subagent per
+file **in one turn** so they run in parallel (in Antigravity, one
+`invoke_subagent` call per file with `TypeName: "self"`). In each
+subagent's prompt, include:
+
+- the full text of its `agents/<name>-reviewer.md` file as its instructions
+- the absolute path to use wherever those instructions mention
+  `${CLAUDE_PLUGIN_ROOT}`: that reviewer's own plugin folder (the
+  grandparent of its `agents/<name>-reviewer.md` file)
+- the same inputs as above: the repository or worktree path, the base ref,
+  the issue number (with the full issue text when the user gave it, and the
+  instruction to look nothing up), and the changed files (every changed file,
+  including docs and untracked files, for `scope-reviewer`)
+- the instruction to report findings only and not edit any files
+
+Wait for every subagent to return before consolidating in step 4.
 
 ## 4. Consolidate
 
