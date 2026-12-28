@@ -25,6 +25,7 @@ agy plugin install dist/coding-standards
 | `skills/coding-standards/standards/` | The rules: `general.md` plus one file per language |
 | `skills/coding-standards/SKILL.md` | Loads the standards before Claude writes code |
 | `agents/*-reviewer.md` | Style reviewers (Sonnet), each checking a narrow set of rule IDs |
+| `hooks/` | Antigravity `PostToolUse` format-on-edit and `Stop` lint-on-stop hooks for `justfile` repositories |
 | `clone_detection/` | Finds the copy-pasted code a change introduces, with [jscpd](https://github.com/kucherenko/jscpd) |
 | `rules/AGENTS.md` | Summary rules loaded automatically by Antigravity |
 | `summary.md` | Short version to import into `~/.claude/CLAUDE.md` |

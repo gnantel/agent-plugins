@@ -144,8 +144,8 @@ def _build_ignore_filter(source_dir: Path) -> Callable[[str, list[str]], set[str
 
     def _ignored_entries(directory: str, entries: list[str]) -> set[str]:
         ignored = {name for name in entries if name in _IGNORED_NAMES or name.endswith(".pyc")}
-        if Path(directory) == hooks_dir and "hooks.json" in entries:
-            ignored.add("hooks.json")
+        if Path(directory) == hooks_dir:
+            ignored |= {"hooks.json", "antigravity.json"} & set(entries)
         return ignored
 
     return _ignored_entries
@@ -206,6 +206,10 @@ def _resolve_model_tier(raw_value: str, model_map: Mapping[str, str], agent_path
 
 
 def _write_root_hooks(source_dir: Path, target_dir: Path) -> None:
+    antigravity_hooks_path = source_dir / "hooks" / "antigravity.json"
+    if antigravity_hooks_path.is_file():
+        shutil.copyfile(antigravity_hooks_path, target_dir / "hooks.json")
+        return
     claude_hooks_path = source_dir / "hooks" / "hooks.json"
     if _is_missing_file(claude_hooks_path):
         return
