@@ -47,6 +47,37 @@ def test_allows_overriding_model_tier_mapping(tmp_path):
     assert "\nmodel: pro\n" in (output / "spring-boot" / "agents" / "spring-reviewer.md").read_text()
 
 
+def test_translates_claude_tools_and_preserves_claude_source(tmp_path):
+    source, output = _setup_workspace(tmp_path)
+    plugin = _create_plugin(source, "coding-standards")
+    _write_agent(
+        plugin,
+        "structure-reviewer.md",
+        "sonnet",
+        tools="[Read, Grep, Glob, Bash] # read-only",
+        body="Body tools: [Read, Grep, Glob, Bash].\n",
+    )
+
+    assert main(["--source", str(source), "--output", str(output)]) == 0
+
+    source_agent = (plugin / "agents" / "structure-reviewer.md").read_text()
+    staged_agent = (output / "coding-standards" / "agents" / "structure-reviewer.md").read_text()
+    assert "\ntools: [Read, Grep, Glob, Bash] # read-only\n" in source_agent
+    assert "\ntools: [read_file, run_command] # read-only\n" in staged_agent
+    assert "Body tools: [Read, Grep, Glob, Bash]." in staged_agent
+
+
+def test_deduplicates_translated_tools_and_preserves_valid_antigravity_tools(tmp_path):
+    source, output = _setup_workspace(tmp_path)
+    plugin = _create_plugin(source, "coding-standards")
+    _write_agent(plugin, "docs-reviewer.md", "sonnet", tools="[Read, read_file, Bash, run_command, search_web]")
+
+    assert main(["--source", str(source), "--output", str(output)]) == 0
+
+    staged_agent = (output / "coding-standards" / "agents" / "docs-reviewer.md").read_text()
+    assert "\ntools: [read_file, run_command, search_web]\n" in staged_agent
+
+
 def test_rejects_invalid_model_tier_override(tmp_path, capsys):
     source, output = _setup_workspace(tmp_path)
     _create_plugin(source, "spring-boot")
@@ -168,7 +199,13 @@ def _create_plugin(source: Path, name: str, author: object = "gnantel",
     return plugin_dir
 
 
-def _write_agent(plugin_dir: Path, filename: str, model: str, body: str = "Review diff.\n") -> None:
+def _write_agent(
+    plugin_dir: Path,
+    filename: str,
+    model: str,
+    body: str = "Review diff.\n",
+    tools: str = "[Read, Bash]",
+) -> None:
     agents_dir = plugin_dir / "agents"
     agents_dir.mkdir(exist_ok=True)
-    (agents_dir / filename).write_text(f"---\nname: {filename[:-3]}\ntools: [Read, Bash]\nmodel: {model}\n---\n\n{body}")
+    (agents_dir / filename).write_text(f"---\nname: {filename[:-3]}\ntools: {tools}\nmodel: {model}\n---\n\n{body}")

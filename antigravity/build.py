@@ -1,6 +1,6 @@
-"""Stages plugins into an Antigravity-ready directory with mapped model tiers, native manifests, and root hooks.
+"""Stages plugins into an Antigravity-ready directory with mapped model tiers, translated tool lists, native manifests, and root hooks.
 
-Antigravity rejects Claude model names like `sonnet` during strict validation and ignores `hooks/hooks.json` once a native root `plugin.json` is present, so staging translates both without altering the Claude Code source layout."""
+Antigravity rejects Claude model names like `sonnet` during strict validation, rejects Claude tool names like `Read` at agent launch, and ignores `hooks/hooks.json` once a native root `plugin.json` is present, so staging translates them without altering the Claude Code source layout."""
 
 import argparse
 import json
@@ -13,10 +13,13 @@ from pathlib import Path
 
 _ANTIGRAVITY_MODEL_TIERS = frozenset({"flash_lite", "flash", "pro", "inherit"})
 _DEFAULT_MODEL_MAP = {"haiku": "flash_lite", "sonnet": "flash", "opus": "pro", "inherit": "inherit"}
+_CLAUDE_TOOL_MAP = {"Read": "read_file", "Bash": "run_command"}
+_DROPPED_CLAUDE_TOOLS = frozenset({"Grep", "Glob"})
 _IGNORED_NAMES = frozenset({"__pycache__", ".pytest_cache", "evals", ".claude-plugin"})
 _REPOSITORY_URL = "https://github.com/gnantel/agent-plugins"
 _FRONTMATTER_RE = re.compile(r"\A(---\r?\n)(.*?)(\r?\n---(?:\r?\n|\Z))", re.DOTALL)
 _MODEL_LINE_RE = re.compile(r"^(model:\s*)([^\s#]+)([ \t]*(?:#.*)?)$", re.MULTILINE)
+_TOOLS_LINE_RE = re.compile(r"^(tools:[ \t]*)([^\r\n#]+?)([ \t]*(?:#.*)?)$", re.MULTILINE)
 
 _PLUGIN_METADATA: dict[str, dict[str, object]] = {
     "coding-standards": {
@@ -128,7 +131,7 @@ def _is_stale_staged_plugin(entry: Path, active_names: set[str]) -> bool:
 def _stage_plugin(source_dir: Path, target_dir: Path, model_map: Mapping[str, str]) -> Path:
     _copy_plugin_tree(source_dir, target_dir)
     _write_antigravity_manifest(source_dir, target_dir)
-    _map_agent_models(target_dir / "agents", model_map)
+    _rewrite_agents(target_dir / "agents", model_map)
     _write_root_hooks(source_dir, target_dir)
     return target_dir
 
@@ -174,26 +177,33 @@ def _write_antigravity_manifest(source_dir: Path, target_dir: Path) -> None:
     (target_dir / "plugin.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
 
-def _map_agent_models(agents_dir: Path, model_map: Mapping[str, str]) -> None:
+def _rewrite_agents(agents_dir: Path, model_map: Mapping[str, str]) -> None:
     if _is_missing_dir(agents_dir):
         return
     for agent_path in sorted(agents_dir.glob("*.md")):
-        agent_path.write_text(_rewrite_agent_model(agent_path.read_text(), model_map, agent_path))
+        agent_path.write_text(_rewrite_agent_frontmatter(agent_path.read_text(), model_map, agent_path))
 
 
-def _rewrite_agent_model(text: str, model_map: Mapping[str, str], agent_path: Path) -> str:
+def _rewrite_agent_frontmatter(text: str, model_map: Mapping[str, str], agent_path: Path) -> str:
     match = _FRONTMATTER_RE.match(text)
     if match is None:
         return text
-    updated = _MODEL_LINE_RE.sub(
-        lambda model_match: (
-            f"{model_match.group(1)}"
-            f"{_resolve_model_tier(model_match.group(2), model_map, agent_path)}"
-            f"{model_match.group(3)}"
-        ),
+    frontmatter = _rewrite_frontmatter_line(
         match.group(2),
+        _MODEL_LINE_RE,
+        lambda raw_value: _resolve_model_tier(raw_value, model_map, agent_path),
     )
-    return f"{match.group(1)}{updated}{match.group(3)}{text[match.end():]}"
+    frontmatter = _rewrite_frontmatter_line(frontmatter, _TOOLS_LINE_RE, _translate_tools_list)
+    return f"{match.group(1)}{frontmatter}{match.group(3)}{text[match.end():]}"
+
+
+def _rewrite_frontmatter_line(
+    frontmatter: str, pattern: re.Pattern[str], translate_value: Callable[[str], str]
+) -> str:
+    return pattern.sub(
+        lambda line_match: f"{line_match.group(1)}{translate_value(line_match.group(2))}{line_match.group(3)}",
+        frontmatter,
+    )
 
 
 def _resolve_model_tier(raw_value: str, model_map: Mapping[str, str], agent_path: Path) -> str:
@@ -203,6 +213,18 @@ def _resolve_model_tier(raw_value: str, model_map: Mapping[str, str], agent_path
     if model_name in _ANTIGRAVITY_MODEL_TIERS:
         return model_name
     raise ValueError(f"Unmapped model {model_name!r} in {agent_path}")
+
+
+def _translate_tools_list(raw_value: str) -> str:
+    stripped = raw_value.strip()
+    inner = stripped[1:-1] if _is_bracketed_list(stripped) else stripped
+    raw_tools = [token.strip().strip("\"'") for token in inner.split(",")]
+    translated = [_CLAUDE_TOOL_MAP.get(tool, tool) for tool in raw_tools if tool and tool not in _DROPPED_CLAUDE_TOOLS]
+    return f"[{', '.join(dict.fromkeys(translated))}]"
+
+
+def _is_bracketed_list(value: str) -> bool:
+    return value.startswith("[") and value.endswith("]")
 
 
 def _write_root_hooks(source_dir: Path, target_dir: Path) -> None:
