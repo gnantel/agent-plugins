@@ -100,6 +100,23 @@ def test_translates_hooks_to_root_hooks_json_and_omits_claude_hooks_json(tmp_pat
     }
 
 
+def test_stages_antigravity_native_hooks_json_to_root_and_omits_source_config(tmp_path):
+    source, output = _setup_workspace(tmp_path)
+    plugin = _create_plugin(source, "coding-standards")
+    hooks_dir = plugin / "hooks"
+    hooks_dir.mkdir()
+    (hooks_dir / "lint_on_stop.py").write_text("print('ok')\n")
+    native_hooks = {"coding-standards": {"Stop": [{"type": "command", "command": "python3 ./hooks/lint_on_stop.py", "timeout": 60}]}}
+    (hooks_dir / "antigravity.json").write_text(json.dumps(native_hooks))
+
+    assert main(["--source", str(source), "--output", str(output)]) == 0
+
+    staged = output / "coding-standards"
+    assert (staged / "hooks" / "antigravity.json").exists() is False
+    assert (staged / "hooks" / "lint_on_stop.py").is_file()
+    assert json.loads((staged / "hooks.json").read_text()) == native_hooks
+
+
 def test_validate_and_install_invoke_agy_cli_for_each_staged_plugin(tmp_path, monkeypatch):
     source, output = _setup_workspace(tmp_path)
     _create_plugin(source, "coding-standards")
